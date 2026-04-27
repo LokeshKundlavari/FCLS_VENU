@@ -1,0 +1,802 @@
+{
+	"info": {
+		"_postman_id": "2cca03ce-88e7-43d2-9e0b-4dfbb0435960",
+		"name": "Workflow-Approval-Setup",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "10445514"
+	},
+	"item": [
+		{
+			"name": "Config",
+			"item": [
+				{
+					"name": "Get Config",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "https://localhost:8081/fcls/config",
+							"protocol": "https",
+							"host": [
+								"localhost"
+							],
+							"port": "8081",
+							"path": [
+								"fcls",
+								"config"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Server - Get Config",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://10.11.24.254:5081/fcls/config",
+							"protocol": "https",
+							"host": [
+								"10",
+								"11",
+								"24",
+								"254"
+							],
+							"port": "5081",
+							"path": [
+								"fcls",
+								"config"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Module Setup",
+			"item": [
+				{
+					"name": "Get Module",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"userId\": \"PSG1023\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://10.11.24.254:5081/fcls/module/getData",
+							"protocol": "https",
+							"host": [
+								"10",
+								"11",
+								"24",
+								"254"
+							],
+							"port": "5081",
+							"path": [
+								"fcls",
+								"module",
+								"getData"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Module",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"userId\": \"PSG1023\",\r\n    \"content\": [\r\n        {\r\n            \"ridConfig\": \"CH00000020\",\r\n            \"moduleCode\": \"ALS\",\r\n            \"moduleRidCode\": \"050\",\r\n            \"moduleName\": \"Automatic Lending Settlement Management\",\r\n            \"moduleDesc\": \"For configuration module.\",\r\n            \"createUserId\": \"FCLS-ADMIN\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"192.168.1.1\",\r\n            \"updateUserId\": \"FCLS-ADMIN\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIP\": \"192.168.1.1\"\r\n        }\r\n    ]\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:8081/fcls/module",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8081",
+							"path": [
+								"fcls",
+								"module"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "SubModule Setup",
+			"item": [
+				{
+					"name": "Get SubModule",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"userId\": \"PSG1023\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://10.11.24.254:5081/fcls/submodule/getData",
+							"protocol": "https",
+							"host": [
+								"10",
+								"11",
+								"24",
+								"254"
+							],
+							"port": "5081",
+							"path": [
+								"fcls",
+								"submodule",
+								"getData"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create SubModule",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"userId\": \"PSG1023\",\r\n    \"content\": [\r\n        {\r\n            \"ridModule\": \"001MODZDCLBT3100000012080\",\r\n            \"ridConfig\": \"CH00000004\",\r\n            \"subModuleCode\": \"REF\",\r\n            \"subModuleRidCode\": \"024\",\r\n            \"subModuleName\": \"Reference Format\",\r\n            \"subModuleDesc\": \"Configuring for Reference Format.\",\r\n            \"createUserId\": \"FCLS-ADMIN\",\r\n            \"createCountry\": \"-\",\r\n            \"createLocation\": \"-\",\r\n            \"createIP\": \"192.168.1.1\",\r\n            \"updateUserId\": \"FCLS-ADMIN\",\r\n            \"updateCountry\": \"-\",\r\n            \"updateLocation\": \"-\",\r\n            \"updateIP\": \"192.168.1.1\"\r\n        }\r\n    ]\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://10.11.24.254:5081/fcls/submodule/create",
+							"protocol": "https",
+							"host": [
+								"10",
+								"11",
+								"24",
+								"254"
+							],
+							"port": "5081",
+							"path": [
+								"fcls",
+								"submodule",
+								"create"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Business Event",
+			"item": [
+				{
+					"name": "Get Business Event",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"userId\": \"PSG1023\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://10.11.24.254:5081/fcls/events/getData",
+							"protocol": "https",
+							"host": [
+								"10",
+								"11",
+								"24",
+								"254"
+							],
+							"port": "5081",
+							"path": [
+								"fcls",
+								"events",
+								"getData"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Business Event",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"userId\": \"PSG1023\",\r\n    \"content\": [\r\n        {\r\n            \"ridModule\": \"001MODSG336DW500000011750\",\r\n            \"ridSubModule\": \"001SUM8HITU49A00000012220\",\r\n            \"ridConfig\": {\r\n                \"configRid\": \"CH00000002\",\r\n                \"configType\": \"RUL\",\r\n                \"configDesc\": \"For Rule Engine\",\r\n                \"id\": \"CH00000002\"\r\n            },\r\n            \"eventCode\": \"INA\",\r\n            \"eventName\": \"Team Inactivate\",\r\n            \"eventDescription\": \"Team Inactivate\",\r\n            \"eventInitial\": \"N\",\r\n            \"eventCustom\": \"N\",\r\n            \"createUserId\": \"USER\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIp\": \"192.168.1.1\",\r\n            \"updateUserId\": \"USER2\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIp\": \"192.168.1.1\"\r\n        }\r\n    ]\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://10.11.24.254:5081/fcls/events/create",
+							"protocol": "https",
+							"host": [
+								"10",
+								"11",
+								"24",
+								"254"
+							],
+							"port": "5081",
+							"path": [
+								"fcls",
+								"events",
+								"create"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Workflow",
+			"item": [
+				{
+					"name": "Get Workflow",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"userId\": \"PSG1023\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://10.11.24.254:5081/fcls/workflow/getData",
+							"protocol": "https",
+							"host": [
+								"10",
+								"11",
+								"24",
+								"254"
+							],
+							"port": "5081",
+							"path": [
+								"fcls",
+								"workflow",
+								"getData"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Data Groupings",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"userId\": \"PSG1023\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://10.11.24.254:5081/fcls/workflow/dataGroups",
+							"protocol": "https",
+							"host": [
+								"10",
+								"11",
+								"24",
+								"254"
+							],
+							"port": "5081",
+							"path": [
+								"fcls",
+								"workflow",
+								"dataGroups"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Workflow",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"userId\": \"PSG1023\",\r\n    \"content\": [\r\n        {\r\n            \"ridModule\": \"001MODPGLMRM8S00000012590\",\r\n            \"ridSubModule\": \"001SUM76DMPQ2700000011980\",\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"ridEvent\": \"001EVEYORCIPRH00000012810\",\r\n            \"module\": {\r\n                \"ridModule\": \"001MODPGLMRM8S00000012590\"\r\n            },\r\n            \"subModule\": {\r\n                \"ridSubModule\": \"001SUM76DMPQ2700000011980\"\r\n            },\r\n            \"event\": {\r\n                \"ridEvent\": \"001EVEYORCIPRH00000012810\"\r\n            },\r\n            \"config\": {\r\n                \"configRid\": \"CH00000015\"\r\n            },\r\n            \"code\": \"DEFCRTPREAD\",\r\n            \"name\": \"Default Workflow Create\",\r\n            \"desc\": \"Default Workflow for Pre-Advice Create Event\",\r\n            \"isDefault\": \"Y\",\r\n            \"isActive\": \"N\",\r\n            \"mainStatus\": \"ACTVE\",\r\n            \"subStatus\": \"ACTVE\",\r\n            \"createUserId\": \"FCLS-ADMIN\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"1.1.1.1\",\r\n            \"updateUserId\": \"001USEFX7O8C7N00000012180\",\r\n            \"updateCountry\": \"US\",\r\n            \"updateLocation\": \"San\",\r\n            \"updateIP\": \"1.1.1.1\"\r\n        }\r\n    ]\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://10.11.24.254:5081/fcls/workflow/create",
+							"protocol": "https",
+							"host": [
+								"10",
+								"11",
+								"24",
+								"254"
+							],
+							"port": "5081",
+							"path": [
+								"fcls",
+								"workflow",
+								"create"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Workflow Steps",
+			"item": [
+				{
+					"name": "Create Step",
+					"item": [
+						{
+							"name": "Create Step",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"userId\": \"PSG1023\",\r\n    \"content\": [\r\n        {\r\n            \"ridModule\": \"001MODSG336DW500000011750\",\r\n            \"ridSubModule\": \"001SUMHGTCSBLW00000012840\",\r\n            \"ridEvent\": \"001EVERYIA8BAK00000012280\",\r\n            \"ridConfig\": \"CH00000010\",\r\n            \"createUserId\": \"USER\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIp\": \"192.168.1.1\",\r\n            \"updateUserId\": \"USER2\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIp\": \"192.168.1.1\"\r\n        }\r\n    ]\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "https://localhost:8081/fcls/workflowStep/create",
+									"protocol": "https",
+									"host": [
+										"localhost"
+									],
+									"port": "8081",
+									"path": [
+										"fcls",
+										"workflowStep",
+										"create"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Update Create Step",
+							"request": {
+								"method": "PATCH",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"userId\": \"PSG1023\",\r\n    \"content\": [\r\n        {\r\n            \"ridWorkflowSteps\": \"001WOSS7W06J4800000011910\",\r\n            \"stepDesc\": \"Default Create step for user creation\",\r\n            \"predStepRid\": \"\",\r\n            \"successorStepRid\": \"001WOSI6DI8MTJ00000012410\",\r\n            \"updateUserId\": \"USER2\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIp\": \"192.168.1.1\"\r\n        }\r\n    ]\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "http://localhost:8081/workflowStep/update",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8081",
+									"path": [
+										"workflowStep",
+										"update"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Review Step",
+					"item": [
+						{
+							"name": "Review Step",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"userId\": \"PSG1023\",\r\n    \"content\": [\r\n        {\r\n            \"ridModule\": \"001MODSG336DW500000011750\",\r\n            \"ridSubModule\": \"001SUMHGTCSBLW00000012840\",\r\n            \"ridEvent\": \"001EVERYIA8BAK00000012280\",\r\n            \"ridConfig\": \"CH00000010\",\r\n            \"createUserId\": \"USER\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIp\": \"192.168.1.1\",\r\n            \"updateUserId\": \"USER2\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIp\": \"192.168.1.1\"\r\n        }\r\n    ]\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "https://localhost:8081/fcls/workflowStep/create",
+									"protocol": "https",
+									"host": [
+										"localhost"
+									],
+									"port": "8081",
+									"path": [
+										"fcls",
+										"workflowStep",
+										"create"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Update Review Step",
+							"request": {
+								"method": "PATCH",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"userId\": \"PSG1023\",\r\n    \"content\": [\r\n        {\r\n            \"ridWorkflowSteps\": \"001WOSI6DI8MTJ00000012410\",\r\n            \"stepDesc\": \"Default Review step for user creation\",\r\n            \"predStepRid\": \"001WOSS7W06J4800000011910\",\r\n            \"successorStepRid\": \"001WOSMNSM206L00000012250\",\r\n            \"updateUserId\": \"USER2\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIp\": \"192.168.1.1\"\r\n        }\r\n    ]\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "https://localhost:8081/fcls/workflowStep/update",
+									"protocol": "https",
+									"host": [
+										"localhost"
+									],
+									"port": "8081",
+									"path": [
+										"fcls",
+										"workflowStep",
+										"update"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Approve Step",
+					"item": [
+						{
+							"name": "Approve Step",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"userId\": \"PSG1023\",\r\n    \"content\": [\r\n        {\r\n            \"ridWorkflow\": \"001WOR0OVNX5TF00000012670\",\r\n            \"ridConfig\": \"CH00000010\",\r\n            \"stepCode\": \"APR\",\r\n            \"stepName\": \"Approve\",\r\n            \"stepDesc\": \"Approve step for user creation\",\r\n            \"predStepRid\": \"001WOSI6DI8MTJ00000012410\",\r\n            \"successorStepRid\": \"\",\r\n            \"isInitialStep\": \"N\",\r\n            \"isFinalStep\": \"N\",\r\n            \"isInputStep\": \"N\",\r\n            \"isApprovalStep\": \"Y\",\r\n            \"isCustomStep\": \"N\",\r\n            \"createUserId\": \"USER\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIp\": \"192.168.1.1\",\r\n            \"updateUserId\": \"USER2\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIp\": \"192.168.1.1\"\r\n        }\r\n    ]\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "https://localhost:8081/fcls/workflowStep/create",
+									"protocol": "https",
+									"host": [
+										"localhost"
+									],
+									"port": "8081",
+									"path": [
+										"fcls",
+										"workflowStep",
+										"create"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Update Approve Step",
+							"request": {
+								"method": "PATCH",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"userId\": \"PSG1023\",\r\n    \"content\": [\r\n        {\r\n            \"ridWorkflowSteps\": \"001WOSMNSM206L00000012250\",\r\n            \"stepDesc\": \"Default Approve step for user creation\",\r\n            \"predStepRid\": \"001WOSI6DI8MTJ00000012410\",\r\n            \"successorStepRid\": \"001WOSVVT5LSH800000012780\",\r\n            \"updateUserId\": \"USER2\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIp\": \"192.168.1.1\"\r\n        }\r\n    ]\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "https://localhost:8081/fcls/workflowStep/update",
+									"protocol": "https",
+									"host": [
+										"localhost"
+									],
+									"port": "8081",
+									"path": [
+										"fcls",
+										"workflowStep",
+										"update"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Complete Step",
+					"item": [
+						{
+							"name": "Complete Step",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"userId\": \"PSG1023\",\r\n    \"content\": [\r\n        {\r\n            \"ridWorkflow\": \"001WOR0OVNX5TF00000012670\",\r\n            \"ridConfig\": \"CH00000010\",\r\n            \"stepCode\": \"APR\",\r\n            \"stepName\": \"Approve\",\r\n            \"stepDesc\": \"Approve step for user creation\",\r\n            \"predStepRid\": \"001WOSI6DI8MTJ00000012410\",\r\n            \"successorStepRid\": \"\",\r\n            \"isInitialStep\": \"N\",\r\n            \"isFinalStep\": \"N\",\r\n            \"isInputStep\": \"N\",\r\n            \"isApprovalStep\": \"Y\",\r\n            \"isCustomStep\": \"N\",\r\n            \"createUserId\": \"USER\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIp\": \"192.168.1.1\",\r\n            \"updateUserId\": \"USER2\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIp\": \"192.168.1.1\"\r\n        }\r\n    ]\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "https://localhost:8081/fcls/workflowStep/create",
+									"protocol": "https",
+									"host": [
+										"localhost"
+									],
+									"port": "8081",
+									"path": [
+										"fcls",
+										"workflowStep",
+										"create"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Update Approve Step",
+							"request": {
+								"method": "PATCH",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"userId\": \"PSG1023\",\r\n    \"content\": [\r\n        {\r\n            \"ridWorkflowSteps\": \"001WOSVVT5LSH800000012780\",\r\n            \"stepDesc\": \"Default Complete step for user creation\",\r\n            \"predStepRid\": \"001WOSMNSM206L00000012250\",\r\n            \"successorStepRid\": \"\",\r\n            \"updateUserId\": \"USER2\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIp\": \"192.168.1.1\"\r\n        }\r\n    ]\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "https://localhost:8081/fcls/workflowStep/update",
+									"protocol": "https",
+									"host": [
+										"localhost"
+									],
+									"port": "8081",
+									"path": [
+										"fcls",
+										"workflowStep",
+										"update"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Get Workflow Steps",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"userId\": \"PSG1023\",\r\n    \"content\": [\r\n        {\r\n            \"ridWorkflow\": \"001WOR0OVNX5TF00000012670\",\r\n            \"isApprovalStep\": \"Y\"\r\n        }\r\n    ]\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://localhost:8081/fcls/workflowStep/getData",
+							"protocol": "https",
+							"host": [
+								"localhost"
+							],
+							"port": "8081",
+							"path": [
+								"fcls",
+								"workflowStep",
+								"getData"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Approval Steps",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"userId\": \"PSG1023\",\r\n    \"content\": [\r\n        {\r\n            \"ridWorkflow\": \"001WOR0OVNX5TF00000012670\",\r\n            \"isActive\": \"Y\"\r\n        }\r\n    ]\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://localhost:8081/fcls/workflowStep/getApprovalSteps",
+							"protocol": "https",
+							"host": [
+								"localhost"
+							],
+							"port": "8081",
+							"path": [
+								"fcls",
+								"workflowStep",
+								"getApprovalSteps"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create List of Steps",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"userId\": \"PSG1023\",\r\n    \"suppressWarnings\": \"Y\",\r\n    \"content\": [\r\n        {\r\n            \"ridWorkflow\": \"001WORI20APO5300000011800\",\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"ridEventStep\": \"EVS00000001\",\r\n            \"orderNo\": 1,\r\n            \"stepCode\": \"CRE\",\r\n            \"stepName\": \"Create\",\r\n            \"stepDesc\": \"test delete this\",\r\n            \"predStepCode\": \"\",\r\n            \"successorStepCode\": \"REV\",\r\n            \"isInitialStep\": \"N\",\r\n            \"isFinalStep\": \"N\",\r\n            \"isInputStep\": \"N\",\r\n            \"isApprovalStep\": \"N\",\r\n            \"isReviewStep\": \"N\",\r\n            \"isCustomStep\": \"N\",\r\n            \"isActive\": \"Y\",\r\n            \"createUserId\": \"USER\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"192.168.1.1\"\r\n        },\r\n        {\r\n            \"ridWorkflow\": \"001WORI20APO5300000011800\",\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"ridEventStep\": \"EVS00000001\",\r\n            \"orderNo\": 2,\r\n            \"stepCode\": \"REV\",\r\n            \"stepName\": \"Review\",\r\n            \"stepDesc\": \"test delete this\",\r\n            \"predStepCode\": \"CRE\",\r\n            \"successorStepCode\": \"APR\",\r\n            \"isInitialStep\": \"N\",\r\n            \"isFinalStep\": \"N\",\r\n            \"isInputStep\": \"N\",\r\n            \"isApprovalStep\": \"N\",\r\n            \"isReviewStep\": \"N\",\r\n            \"isCustomStep\": \"N\",\r\n            \"isActive\": \"Y\",\r\n            \"createUserId\": \"USER\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"192.168.1.1\"\r\n        },\r\n        {\r\n            \"ridWorkflow\": \"001WORI20APO5300000011800\",\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"ridEventStep\": \"EVS00000001\",\r\n            \"orderNo\": 3,\r\n            \"stepCode\": \"APR\",\r\n            \"stepName\": \"Approve\",\r\n            \"stepDesc\": \"test delete this\",\r\n            \"predStepCode\": \"REV\",\r\n            \"successorStepCode\": \"COMP\",\r\n            \"isInitialStep\": \"N\",\r\n            \"isFinalStep\": \"N\",\r\n            \"isInputStep\": \"N\",\r\n            \"isApprovalStep\": \"N\",\r\n            \"isReviewStep\": \"N\",\r\n            \"isCustomStep\": \"N\",\r\n            \"isActive\": \"Y\",\r\n            \"createUserId\": \"USER\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"192.168.1.1\"\r\n        },\r\n        {\r\n            \"ridWorkflow\": \"001WORI20APO5300000011800\",\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"ridEventStep\": \"EVS00000001\",\r\n            \"orderNo\": 4,\r\n            \"stepCode\": \"COMP\",\r\n            \"stepName\": \"Complete\",\r\n            \"stepDesc\": \"test delete this\",\r\n            \"predStepCode\": \"APR\",\r\n            \"successorStepCode\": \"\",\r\n            \"isInitialStep\": \"N\",\r\n            \"isFinalStep\": \"N\",\r\n            \"isInputStep\": \"N\",\r\n            \"isApprovalStep\": \"N\",\r\n            \"isReviewStep\": \"N\",\r\n            \"isCustomStep\": \"N\",\r\n            \"isActive\": \"Y\",\r\n            \"createUserId\": \"USER\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"192.168.1.1\"\r\n        }\r\n    ]\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://localhost:8081/fcls/workflowStep/create",
+							"protocol": "https",
+							"host": [
+								"localhost"
+							],
+							"port": "8081",
+							"path": [
+								"fcls",
+								"workflowStep",
+								"create"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Approval Matrix",
+			"item": [
+				{
+					"name": "Get Approval Matrix",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"userId\": \"PSG1023\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://localhost:8081/fcls/approvalMatrix/getData",
+							"protocol": "https",
+							"host": [
+								"localhost"
+							],
+							"port": "8081",
+							"path": [
+								"fcls",
+								"approvalMatrix",
+								"getData"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Approval Matrix",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"userId\": \"PSG1023\",\r\n    \"content\": [\r\n        {\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"ridModule\": \"001MODZDCLBT3100000012080\",\r\n            \"ridSubModule\": \"001SUMB8IJNZT300000012500\",\r\n            \"ridWorkflow\": \"001WORR9DGAHZF00000012560\",\r\n            \"ridEventStep\": \"001WOSF3DO5PYU00000012570\",\r\n            \"code\": \"DEFREVCHG\",\r\n            \"name\": \"Default Review Update Approval Matrix\",\r\n            \"desc\": \"Default Approval Matrix for Review for Change Event\",\r\n            \"orderNo\": 1,\r\n            \"branchCode\": \"400\",\r\n            \"deptCode\": \"DEPT1\",\r\n            \"currencyCode\": \"AED\",\r\n            \"eventAmount\": 1000,\r\n            \"shareAmount\": 1000,\r\n            \"isCreatorApprove\": \"N\",\r\n            \"isProcessorApprove\": \"Y\",\r\n            \"isSequentialApproval\": \"N\",\r\n            \"noOfApprovers\": 1,\r\n            \"approverGrade\": 10,\r\n            \"createUserId\": \"FCLS-ADMIN\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"1.1.1.1\",\r\n            \"updateUserId\": \"FCLS-ADMIN\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIP\": \"1.1.1.1\"\r\n        }\r\n    ]\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://localhost:8081/fcls/approvalMatrix/create",
+							"protocol": "https",
+							"host": [
+								"localhost"
+							],
+							"port": "8081",
+							"path": [
+								"fcls",
+								"approvalMatrix",
+								"create"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}

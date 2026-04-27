@@ -1,0 +1,715 @@
+{
+  "info": {
+    "_postman_id": "notes-narratives-api",
+    "name": "Notes and Narratives API",
+    "description": "REST API for managing notes and narratives with automatic history tracking for audit trail",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "List Notes and Narratives",
+      "item": [
+        {
+          "name": "List All - No Filter",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/notes-narratives?skip=0&limit=20",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notes-narratives"
+              ],
+              "query": [
+                {
+                  "key": "skip",
+                  "value": "0"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "List all notes and narratives with pagination"
+          },
+          "response": []
+        },
+        {
+          "name": "List by Event RID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/notes-narratives?ridEvent=EVH123456789&skip=0&limit=20",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notes-narratives"
+              ],
+              "query": [
+                {
+                  "key": "ridEvent",
+                  "value": "EVH123456789"
+                },
+                {
+                  "key": "skip",
+                  "value": "0"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "List notes and narratives filtered by event RID"
+          },
+          "response": []
+        },
+        {
+          "name": "List by Owner RID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/notes-narratives?ridOwner=UTL123456789&skip=0&limit=20",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notes-narratives"
+              ],
+              "query": [
+                {
+                  "key": "ridOwner",
+                  "value": "UTL123456789"
+                },
+                {
+                  "key": "skip",
+                  "value": "0"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "List notes and narratives filtered by owner RID"
+          },
+          "response": []
+        },
+        {
+          "name": "List by Priority",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/notes-narratives?priority=HIGH&skip=0&limit=20",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notes-narratives"
+              ],
+              "query": [
+                {
+                  "key": "priority",
+                  "value": "HIGH"
+                },
+                {
+                  "key": "skip",
+                  "value": "0"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "List notes and narratives filtered by priority code"
+          },
+          "response": []
+        },
+        {
+          "name": "List Public Notes Only",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/notes-narratives?isPublic=true&skip=0&limit=20",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notes-narratives"
+              ],
+              "query": [
+                {
+                  "key": "isPublic",
+                  "value": "true"
+                },
+                {
+                  "key": "skip",
+                  "value": "0"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "List only public notes and narratives"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Create Notes and Narratives",
+      "item": [
+        {
+          "name": "Create - Minimal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ridEvent\": \"EVH000000001\",\n  \"ridOwner\": \"UTL000000001\",\n  \"cdeOwnerType\": \"UTIL\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/notes-narratives",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notes-narratives"
+              ]
+            },
+            "description": "Create new notes and narratives with required fields only"
+          },
+          "response": []
+        },
+        {
+          "name": "Create - Full",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ridEvent\": \"EVH000000001\",\n  \"ridOwner\": \"UTL000000001\",\n  \"cdeOwnerType\": \"UTIL\",\n  \"indPublic\": \"Y\",\n  \"txtTitle\": \"Customer Service Issue - Follow up required\",\n  \"notNotes\": \"Initial assessment completed. Customer feedback received. Need to schedule follow-up meeting.\",\n  \"notNarratives\": \"Narrative: The customer raised concerns about service quality. Our team acknowledged the issues and committed to improvements. A detailed action plan was created during the discussion.\",\n  \"indAddToReminder\": \"Y\",\n  \"ridReminder\": \"REM000000001\",\n  \"cdePrority\": \"HIGH\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/notes-narratives",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notes-narratives"
+              ]
+            },
+            "description": "Create new notes and narratives with all optional fields"
+          },
+          "response": []
+        },
+        {
+          "name": "Create - Private Note",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ridEvent\": \"EVH000000001\",\n  \"ridOwner\": \"UTL000000001\",\n  \"cdeOwnerType\": \"UTIL\",\n  \"indPublic\": \"N\",\n  \"txtTitle\": \"Internal Analysis - Confidential\",\n  \"notNotes\": \"Internal assessment of customer situation. Not to be shared.\",\n  \"cdePrority\": \"MEDIUM\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/notes-narratives",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notes-narratives"
+              ]
+            },
+            "description": "Create new private notes and narratives"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Get Notes and Narratives",
+      "item": [
+        {
+          "name": "Get by RID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/notes-narratives/{{notes_narratives_rid}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notes-narratives",
+                "{{notes_narratives_rid}}"
+              ]
+            },
+            "description": "Get specific notes and narratives by RID"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Update Notes and Narratives",
+      "item": [
+        {
+          "name": "Update (Full Replacement)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ridEvent\": \"EVH000000001\",\n  \"ridOwner\": \"UTL000000001\",\n  \"cdeOwnerType\": \"UTIL\",\n  \"indPublic\": \"Y\",\n  \"txtTitle\": \"Customer Service Issue - Updated Title\",\n  \"notNotes\": \"Updated notes content with new information. Follow-up completed successfully.\",\n  \"notNarratives\": \"Updated narrative: Customer satisfaction improved after implementation of suggested changes. Positive feedback received.\",\n  \"indAddToReminder\": \"N\",\n  \"ridReminder\": null,\n  \"cdePrority\": \"MEDIUM\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/notes-narratives/{{notes_narratives_rid}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notes-narratives",
+                "{{notes_narratives_rid}}"
+              ]
+            },
+            "description": "Fully replace notes and narratives record"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Partial Update (Patch)",
+      "item": [
+        {
+          "name": "Patch - Update Title Only",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"txtTitle\": \"Updated Title - Case Resolved\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/notes-narratives/{{notes_narratives_rid}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notes-narratives",
+                "{{notes_narratives_rid}}"
+              ]
+            },
+            "description": "Partially update - change title only"
+          },
+          "response": []
+        },
+        {
+          "name": "Patch - Update Notes Content",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notNotes\": \"Updated notes: All actions completed. Case closed with customer satisfaction confirmed.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/notes-narratives/{{notes_narratives_rid}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notes-narratives",
+                "{{notes_narratives_rid}}"
+              ]
+            },
+            "description": "Partially update - change notes content only"
+          },
+          "response": []
+        },
+        {
+          "name": "Patch - Update Priority",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cdePrority\": \"LOW\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/notes-narratives/{{notes_narratives_rid}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notes-narratives",
+                "{{notes_narratives_rid}}"
+              ]
+            },
+            "description": "Partially update - change priority only"
+          },
+          "response": []
+        },
+        {
+          "name": "Patch - Update Visibility",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"indPublic\": \"N\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/notes-narratives/{{notes_narratives_rid}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notes-narratives",
+                "{{notes_narratives_rid}}"
+              ]
+            },
+            "description": "Partially update - change visibility only"
+          },
+          "response": []
+        },
+        {
+          "name": "Patch - Multiple Fields",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"txtTitle\": \"Updated Title\",\n  \"notNotes\": \"Updated notes content\",\n  \"cdePrority\": \"LOW\",\n  \"indPublic\": \"N\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/notes-narratives/{{notes_narratives_rid}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notes-narratives",
+                "{{notes_narratives_rid}}"
+              ]
+            },
+            "description": "Partially update - change multiple fields at once"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Delete Notes and Narratives",
+      "item": [
+        {
+          "name": "Delete by RID",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/notes-narratives/{{notes_narratives_rid}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notes-narratives",
+                "{{notes_narratives_rid}}"
+              ]
+            },
+            "description": "Delete notes and narratives record by RID"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "History & Audit Trail",
+      "item": [
+        {
+          "name": "Get Full History",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/notes-narratives/{{notes_narratives_rid}}/history?skip=0&limit=20",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notes-narratives",
+                "{{notes_narratives_rid}}",
+                "history"
+              ],
+              "query": [
+                {
+                  "key": "skip",
+                  "value": "0"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Get complete audit history for notes and narratives"
+          },
+          "response": []
+        },
+        {
+          "name": "Get History - Page 2",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/notes-narratives/{{notes_narratives_rid}}/history?skip=20&limit=20",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notes-narratives",
+                "{{notes_narratives_rid}}",
+                "history"
+              ],
+              "query": [
+                {
+                  "key": "skip",
+                  "value": "20"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Get audit history with pagination (page 2)"
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080",
+      "type": "string",
+      "description": "Base URL of the FCLS-Base application"
+    },
+    {
+      "key": "notes_narratives_rid",
+      "value": "NAN000000001",
+      "type": "string",
+      "description": "RID of Notes and Narratives record"
+    }
+  ]
+}

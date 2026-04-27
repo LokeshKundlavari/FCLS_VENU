@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<qualifiedTypeNameHistroy>
+    <fullyQualifiedTypeName name="com.finexcore.fcls.usc.web.BranchControllerNew"/>
+    <fullyQualifiedTypeName name="org.springframework.http.HttpStatus"/>
+    <fullyQualifiedTypeName name="org.springframework.beans.factory.annotation.Autowired"/>
+    <fullyQualifiedTypeName name="com.finexcore.fcls.usc.data.model.CreateResponseDTO"/>
+    <fullyQualifiedTypeName name="com.finexcore.fcls.usc.data.model.BranchRequestDTO"/>
+    <fullyQualifiedTypeName name="com.finexcore.fcls.usc.data.entity.Branch"/>
+    <fullyQualifiedTypeName name="com.finexcore.fcls.config.service.BranchService"/>
+    <fullyQualifiedTypeName name="com.finexcore.fcls.config.data.model.BranchResponseDTO"/>
+    <fullyQualifiedTypeName name="com.finexcore.fcls.config.data.model.BranchRequestDTO"/>
+    <fullyQualifiedTypeName name="com.finexcore.fcls.base.data.entity.Branch"/>
+    <fullyQualifiedTypeName name="com.finexcore.fcls.config.service.impl.BranchRequestDTOToBranchTransformer"/>
+    <fullyQualifiedTypeName name="org.springframework.web.bind.annotation.PathVariable"/>
+    <fullyQualifiedTypeName name="com.finexcore.fcls.base.data.model.MsgConfigResponse"/>
+    <fullyQualifiedTypeName name="java.time.LocalDateTime"/>
+    <fullyQualifiedTypeName name="org.springframework.data.domain.Pageable"/>
+    <fullyQualifiedTypeName name="com.finexcore.fcls.base.utils.Constants"/>
+    <fullyQualifiedTypeName name="com.finexcore.fcls.base.data.model.PaginationResponse"/>
+    <fullyQualifiedTypeName name="org.springframework.data.jpa.domain.Specification"/>
+    <fullyQualifiedTypeName name="com.finexcore.fcls.base.data.entity.NotesNarrative"/>
+    <fullyQualifiedTypeName name="com.finexcore.fcls.base.utils.FilterEvaluator"/>
+    <fullyQualifiedTypeName name="com.finexcore.fcls.base.data.entity.NotesNarrativesHistory"/>
+    <fullyQualifiedTypeName name="com.finexcore.fcls.base.utils.CommonUtils"/>
+    <fullyQualifiedTypeName name="org.jasypt.commons.CommonUtils"/>
+</qualifiedTypeNameHistroy>

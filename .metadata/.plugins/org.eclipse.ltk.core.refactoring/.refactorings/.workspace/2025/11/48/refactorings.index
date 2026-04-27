@@ -1,0 +1,6 @@
+1764406424569	Delete resource 'FCLS-USC/src/main/java/com/finexcore/fcls/usc/data/model/BranchResponseDTO.java'
+1764406439089	Delete resource 'FCLS-USC/src/main/java/com/finexcore/fcls/usc/data/model/BranchRequestDTO.java'
+1764406445480	Delete resource 'FCLS-USC/src/main/java/com/finexcore/fcls/usc/service/impl/BranchRequestDTOToBranchTransformer.java'
+1764406449539	Delete resource 'FCLS-USC/src/main/java/com/finexcore/fcls/usc/web/BranchControllerNew.java'
+1764407990547	Delete resource 'FCLS-superpom'
+1764408002022	Delete resource 'fcls-base'

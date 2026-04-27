@@ -1,0 +1,20 @@
+FROM node:20-alpine
+
+# Install git for cloning the repo
+RUN apk add --no-cache git
+
+# Environment
+ENV NODE_ENV=production
+ENV NODE_OPTIONS=--max-old-space-size=4096
+
+WORKDIR /app
+
+# Clone your Next.js project
+RUN git clone https://venufinex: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@github.com/FINEXCORE/FCLS-UI-V2.git .
+
+# Install dependencies and build
+RUN npm install
+RUN npm run build
+
+# Start Next.js on 0.0.0.0:3000
+CMD ["npm", "run", "start", "--", "-H", "0.0.0.0", "-p", "3000"]

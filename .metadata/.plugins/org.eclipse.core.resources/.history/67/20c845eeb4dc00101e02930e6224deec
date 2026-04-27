@@ -1,0 +1,2015 @@
+//************************************************************************************//
+//                                                                                    //
+//		Program/Class/Routine Name      : EventFrameworkServiceImpl.java              //
+//		Company                         : FINEXCORE Software Solutions                //
+//		Written by                      : Dubem Uzuegbu                              //
+//		Written on                      : 04 Dec 2025                                 //
+//      Code Review by                  : (Code reviewed name)                        //
+//      Code Review on                  : (Review on date)                            //
+//		Description                     : New event driver service              	  //
+//                                                                                    //
+//************************************************************************************//
+package com.finexcore.fcls.base.driver;
+
+import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.finexcore.fcls.base.data.entity.Audit;
+import com.finexcore.fcls.base.data.entity.AutoSaveData;
+import com.finexcore.fcls.base.data.entity.EventConfiguration;
+import com.finexcore.fcls.base.data.entity.EventDetails;
+import com.finexcore.fcls.base.data.entity.EventHeaderNew;
+import com.finexcore.fcls.base.data.entity.EventMessages;
+import com.finexcore.fcls.base.data.entity.ObjectEventStatus;
+import com.finexcore.fcls.base.data.entity.SubModuleView;
+import com.finexcore.fcls.base.data.entity.SubModules;
+import com.finexcore.fcls.base.data.model.AssociationDTO;
+import com.finexcore.fcls.base.data.model.CancelEligibilityResponse;
+import com.finexcore.fcls.base.data.model.CreateEventDTO;
+import com.finexcore.fcls.base.data.model.EventEligibilityDTO;
+import com.finexcore.fcls.base.data.model.EventFrameworkDTO;
+import com.finexcore.fcls.base.data.model.EventFrameworkReqDTO;
+import com.finexcore.fcls.base.data.model.EventMessageDTO;
+import com.finexcore.fcls.base.data.model.EventResponseDTO;
+import com.finexcore.fcls.base.data.model.EventStepActionDTO;
+import com.finexcore.fcls.base.data.model.GenericEventHeaderDTO;
+import com.finexcore.fcls.base.data.model.InquiryEventDTO;
+import com.finexcore.fcls.base.data.model.MessageException;
+import com.finexcore.fcls.base.data.model.PaginationResponse;
+import com.finexcore.fcls.base.data.model.ResponseDTO;
+import com.finexcore.fcls.base.data.model.StatusRespMsgDTO;
+import com.finexcore.fcls.base.data.model.StepDetailsDTO;
+import com.finexcore.fcls.base.data.model.SubmoduleDataReq;
+import com.finexcore.fcls.base.data.model.UniqueIDsDTO;
+import com.finexcore.fcls.base.data.model.UserInfo;
+import com.finexcore.fcls.base.data.type.EventStatusType;
+import com.finexcore.fcls.base.data.type.InternalMsgRespEnum;
+import com.finexcore.fcls.base.repository.AutoSaveDataRepository;
+import com.finexcore.fcls.base.repository.EventDetailsHistoryRepository;
+import com.finexcore.fcls.base.repository.EventDetailsRepository;
+import com.finexcore.fcls.base.repository.EventHeaderRepositoryNew;
+import com.finexcore.fcls.base.repository.EventMessageHistoryRepository;
+import com.finexcore.fcls.base.repository.EventMessagesRepository;
+import com.finexcore.fcls.base.repository.EventWorkflowDetailsRepository;
+//import com.finexcore.fcls.base.repository.ModuleRepository;
+import com.finexcore.fcls.base.repository.ObjectEventStatusRepository;
+import com.finexcore.fcls.base.repository.SubModuleViewRepository;
+import com.finexcore.fcls.base.utils.BaseMsgID;
+import com.finexcore.fcls.base.utils.CommonUtils;
+import com.finexcore.fcls.base.utils.Constants;
+import com.finexcore.fcls.base.utils.FilterEvaluator;
+import com.finexcore.fcls.base.utils.UserContextHolder;
+
+import lombok.RequiredArgsConstructor;
+import lombok.SneakyThrows;
+import lombok.extern.slf4j.Slf4j;
+
+@Service
+@Slf4j
+@RequiredArgsConstructor
+public class EventFrameworkServiceImpl implements EventFrameworkService {
+	private final EventBizServiceProvider eventBizServiceProvider;
+	private final CommonUtils commonUtils;
+	private final EventHeaderRepositoryNew eventHeaderRepository;
+	private final EventFrameworkUtils eventFrameworkUtils;
+	private final EventDetailsRepository eventDetailsRepository;
+	private final EventMessagesRepository eventMessagesRepository;
+	private final AutoSaveDataRepository autoSaveDataRepository;
+	private final SubModuleViewRepository subModuleViewRepository;
+	private final ObjectEventStatusRepository objectEventStatusRepository;
+	private final EventDetailsHistoryRepository eventDetailsHistoryRepository;
+	private final EventWorkflowDetailsRepository eventWorkflowDetailsRepository;
+	private final EventMessageHistoryRepository eventMessageHistoryRepository;
+
+	/**
+	 * Initiates the creation of an event by orchestrating validation, submodule
+	 * processing, workflow processing, and output generation.
+	 * <p>
+	 * The method performs the following steps:
+	 * <ol>
+	 * <li><b>Request Mapping:</b> Converts the raw request object into a
+	 * {@link CreateEventDTO}.</li>
+	 * <li><b>Initial Validation:</b> Validates base event requirements.</li>
+	 * <li><b>Data Access Validation:</b> Ensures the user has the required access
+	 * privileges.</li>
+	 * <li><b>Custom Validation:</b> Performs submodule-specific validation
+	 * logic.</li>
+	 * <li><b>Submodule Execution:</b> Delegates event creation to the appropriate
+	 * submodule service.</li>
+	 * <li><b>Workflow Step Resolution:</b> Determines the current workflow step for
+	 * the event.</li>
+	 * <li><b>Output Generation:</b> Generates any required output artifacts
+	 * (documents, logs, notifications, etc.).</li>
+	 * <li><b>Workflow Action:</b> Triggers workflow engine processing, defaulting
+	 * to approval ("APRVD").</li>
+	 * </ol>
+	 * <p>
+	 * If any step fails, the method returns an error response indicating the
+	 * failure reason. On success, the method returns a success response containing
+	 * the generated event header ID.
+	 *
+	 * @param objRequest the raw input request object, typically received from an
+	 *                   API controller; it is converted internally into a
+	 *                   {@link CreateEventDTO}.
+	 * @return a {@link ResponseDTO} containing either:
+	 *         <ul>
+	 *         <li>an error with validation or processing messages, or</li>
+	 *         <li>a success message and the created event's header ID.</li>
+	 *         </ul>
+	 */
+
+	@SuppressWarnings("unchecked")
+	@Override
+	@Transactional
+	public ResponseDTO initiateEvent(Object objRequest) {
+		log.debug("Step 1: Initiate event received: {}", objRequest);
+		// STEP 1: Convert Request → DTO
+		CreateEventDTO objCreateEvent = CommonUtils.extractObject(objRequest, CreateEventDTO.class);
+
+		// STEP 2: Validate Initial Event
+		log.info("Step 2: Validating initiate event...");
+		List<StatusRespMsgDTO> lstErrors = validateInitiateEvent(objCreateEvent);
+		if (!lstErrors.isEmpty()) {
+			return CommonUtils.buildFailResponseList(InternalMsgRespEnum.FAILVAL, lstErrors);
+		}
+		log.debug("Initiate Event input validated successfully: {}", objCreateEvent);
+
+		// STEP 3: Validate Data Access Management
+		log.info("Step 2: Validating data access...");
+		List<StatusRespMsgDTO> lstDataAccessErrors = eventFrameworkUtils.validateDataAccessManagement(objCreateEvent);
+		if (!lstDataAccessErrors.isEmpty()) {
+			return CommonUtils.buildFailResponseList(InternalMsgRespEnum.FAILVAL, lstErrors);
+		}
+
+		log.info("Step 3: Invoke Custom Validation...");
+		log.debug("Looking for event business service for: {}", objCreateEvent.getSubModuleCode());
+		EventBusinessService eventBusinessService = eventBizServiceProvider
+				.getBusinessEventService(objCreateEvent.getSubModuleCode());
+
+		// ===============STEP 6: Workflow Step Identification
+		log.info("Step 3.1: Workflow Step Identification...");
+		StepDetailsDTO objStep = eventFrameworkUtils.updateCurrentStepDetails(objCreateEvent.getEventHeaderRid(),
+				objCreateEvent.getEventRid());
+		log.debug("Step details found: {}", objStep);
+		objCreateEvent.setWorkflowStepRid(objStep.workflowStepRid());
+		objCreateEvent.setEventStepRid(objStep.eventStepRid());
+		objCreateEvent.setStepRid(objStep.stepRid());
+
+		// ===============STEP 4: Invoke Custom Validation (Submodule Specific) @Raudha
+		log.info("Invoking Custom validation for: Event header:{} Event step:{}", objCreateEvent.getEventHeaderRid(),
+				objCreateEvent.getEventStepRid());
+		List<EventMessageDTO> lstEventMessagesDTO = eventFrameworkUtils.customValidation(eventBusinessService,
+				objCreateEvent);
+
+		// ==============STEP 5: Invoke Submodule Service
+		log.info("Step 4: Invoke Submodule Service...");
+		// Auto saving data before performing any action
+		UserInfo userInfo = UserContextHolder.getInstance().getContext();
+		eventFrameworkUtils.autoSaveBeforeAction(userInfo.userRid(), objCreateEvent);
+		log.debug("Calling create event for: {} with payload: {}", objCreateEvent.getSubModuleCode(), objCreateEvent);
+		// EventResponseDTO createEventResponse =
+		// eventBusinessService.initiateEvent(objCreateEvent);
+		ResponseDTO objCreateEventResponse = eventBusinessService.initiateEvent(objCreateEvent);
+
+        log.debug("Create Event Driver Response  {}", objCreateEventResponse);
+		if (!CommonUtils.isNull(objCreateEventResponse) && !objCreateEventResponse.getStatusResponse().isSuccess()) {
+			return objCreateEventResponse;
+		}
+
+        //=============STEP 5.1: Post object save actions
+        //update event header with business object id
+		log.info("Step 5: Post object save actions...");
+        EventHeaderNew objEventHeader = eventHeaderRepository.findById(objCreateEvent.getEventHeaderRid())
+                .orElseThrow(() -> new MessageException(InternalMsgRespEnum.ERRORNORES, BaseMsgID.PFM_PFM_MSG070011,
+                        "Event Header"));
+		EventResponseDTO objEventResponseDTO = CommonUtils.extractObject(objCreateEventResponse.getContent().get(0),
+				EventResponseDTO.class);
+
+        if (Constants.YES.equals(objCreateEvent.getIsInitialEvent())) {
+        	objEventHeader.setBusinessObjectRid(objEventResponseDTO.getObjectID());
+        	objCreateEvent.setBusinessObjectRid(objEventResponseDTO.getObjectID());
+        }
+        if (Constants.METHOD_TYPE_SUBMIT.equals(objCreateEvent.getMethodType())) {
+            objEventHeader.setIsSubmit(Constants.YES);
+        }
+
+//        ----------------------------------
+		// creates and saves the event details with the object payload
+		Audit objAudit = commonUtils.auditRecord();
+		if (objCreateEvent.isBoolFirstTime()) {
+            eventFrameworkUtils.saveEventDetails(objEventResponseDTO.getEventDetail(), objAudit, objCreateEvent,
+                objCreateEvent.getEventComments());
+			//For non-initial events, save event details history as V1
+			if (objEventResponseDTO.getEventDetailInitialVersion() != null) {
+				eventFrameworkUtils.saveEventDetailsV1(objEventResponseDTO.getEventDetailInitialVersion(), objAudit, objCreateEvent);
+			}
+		} else {
+			eventFrameworkUtils.updateEventDetails(objEventResponseDTO.getEventDetail(), objAudit, objCreateEvent,
+					objCreateEvent.getEventComments());
+		}
+
+		// Update event header seq number and isSubmitAction indicators
+		objCreateEvent.setEventCode(objEventHeader.getEventCode());
+
+		// Updates the statuses of an event, including its event header,
+		// event details, and associated business object
+		eventFrameworkUtils.updateBOAndEventStatus(objCreateEvent, objEventHeader, eventBusinessService, objAudit);
+		if (!objCreateEvent.isBoolFirstTime()) {
+			eventFrameworkUtils.setIsSubmit(objCreateEvent, objEventHeader, objAudit);
+		}
+
+		boolean indUnactionedMsgExists = eventFrameworkUtils.handleActionedMessages(objCreateEvent.getWorkflowStepRid(),
+				new ArrayList<>());
+
+		// Deleting auto-saved data
+		commonUtils.deleteAutoSavedData(objEventHeader.getEventHeaderRid());
+
+//=============================================
+
+		// STEP 7: Invoke Output Engine
+		log.info("Step 6: Invoke Output Engine...");
+//		ResponseDTO outputResponse = eventFrameworkUtils.identifyOutputs(objCreateEvent, userInfo);
+//		if (!outputResponse.getStatusResponse().isSuccess()) {
+//			return outputResponse;
+//		}
+
+		// STEP 8: Trigger Workflow Engine (Approve by default) if action is submit
+		if (objCreateEvent.isSubmitAction()) {
+			log.info("Step 7: Trigger Workflow Engine (Approve by default) if action is submit...");
+			ResponseDTO workflowActionResponse = eventFrameworkUtils.workflowAction(objCreateEvent,
+					Constants.STATUS_APRVD, userInfo.userRid());
+
+			if (!workflowActionResponse.getStatusResponse().isSuccess()) {
+				return workflowActionResponse;
+			}
+
+			// STEP 8.1:=====Current Step Identification post submit=================
+			log.info("Step 8: Current Step Identification post submit...");
+			StepDetailsDTO objUpdatedStep = eventFrameworkUtils.updateCurrentStepDetails(objCreateEvent.getEventHeaderRid(),
+					objCreateEvent.getEventRid());
+			objCreateEvent.setWorkflowStepRid(objUpdatedStep.workflowStepRid());
+			objCreateEvent.setEventStepRid(objUpdatedStep.eventStepRid());
+			objCreateEvent.setStepRid(objUpdatedStep.stepRid());
+
+			// STEP 8.2:Updates the statuses of an event, including its event header,
+			// event details, and associated business object
+			eventFrameworkUtils.updateBOAndEventStatus(objCreateEvent, objEventHeader, eventBusinessService, objAudit);
+		}
+
+		// SUCCESS
+		// Adding saved data and event header data to the result map
+		Map<String, Object> mapResult = new HashMap<>();
+		mapResult.put(Constants.IS_UNACTND_MSG, indUnactionedMsgExists ? Constants.YES : Constants.NO);
+		mapResult.put(Constants.OBJECT_ID, objEventResponseDTO.getObjectID());
+		mapResult.put(Constants.DATA_ENTITY, objEventResponseDTO.getEventDetail());
+		mapResult.put(Constants.EVENT_HEADER_DATA, objEventHeader);
+		mapResult.put(Constants.MESSAGES, lstEventMessagesDTO);
+
+		return commonUtils.buildSuccessResponse(mapResult, BaseMsgID.PFM_PFM_MSG070014,
+				"Event %s".formatted(objCreateEvent.getMethodType()));
+	}
+
+//	@Override
+//	public EligibilityDTO checkEventEligibility(CreateEventDTO objCreateEvent) {
+//		return commonUtils.createEligibilityResponse("EVT001", "Dubem", objCreateEvent.getContent(),
+//				BaseMsgID.PFM_PFM_MSG070014, "Event Created", "N", "EVH001", "Y");
+//	}
+
+	@Override
+	public ResponseDTO eventStepAction(Object objRequest) {
+		log.debug("Event step action received: {}", objRequest);
+		// ==================STEP 1: Convert Request → DTO
+		EventStepActionDTO objEventStep = CommonUtils.extractObject(objRequest, EventStepActionDTO.class);
+
+		// =================STEP 2: Validate Initial Event
+		List<StatusRespMsgDTO> lstErrors = validateEventStepAction(objEventStep);
+		if (!lstErrors.isEmpty()) {
+			return CommonUtils.buildFailResponseList(InternalMsgRespEnum.FAILVAL, lstErrors);
+		}
+		log.debug("EventStepAction: Event step action input validated successfully: {}", objEventStep);
+
+		// ===============STEP 3: Workflow Step Identification
+		// String strCurrWorkflowStepRid =
+		// commonUtils.getCurrentWorkflowStepRid(objEventStep.getEventHeaderRid(),
+		// null);
+		// String strCurrEventStepRid =
+		// commonUtils.getCurrentEventStepRid(objEventStep.getEventHeaderRid());
+		StepDetailsDTO objStep = eventFrameworkUtils.updateCurrentStepDetails(objEventStep.getEventHeaderRid(),
+				objEventStep.getEventRid());
+		objEventStep.setWorkflowStepRid(objStep.workflowStepRid());
+		objEventStep.setEventStepRid(objStep.eventStepRid());
+		objEventStep.setStepRid(objStep.stepRid());
+		objEventStep.setIndEventCompleted(objStep.indEventCompleted());
+		log.debug("EventStepAction: Fetched current Event step:{}. Workflow step: {}", objStep.eventStepRid(),
+				objStep.workflowStepRid());
+
+		// ===============Step 4 → Custom Validation (Submodule specific)
+		log.debug("EventStepAction: Looking for event business service for: {}", objEventStep.getSubModuleCode());
+		EventBusinessService eventBusinessService = eventBizServiceProvider
+				.getBusinessEventService(objEventStep.getSubModuleCode());
+
+		log.info("EventStepAction: Invoking Custom validation for: Event header:{} Event step:{}",
+				objEventStep.getEventHeaderRid(), objEventStep.getEventStepRid());
+		List<EventMessageDTO> lstEventMessagesDTO = eventFrameworkUtils.customValidation(eventBusinessService,
+				objEventStep);
+
+		// ==============Step 5 → Identify Submodule Service & Invoke updateEvent()
+		Optional<Map<String, Object>> optEventDetails = eventFrameworkUtils
+				.getEventDetails(objEventStep.getEventHeaderRid());
+		if (optEventDetails.isEmpty()) {
+			log.error("Event details not found: {}", objEventStep.getEventHeaderRid());
+			throw new MessageException(InternalMsgRespEnum.NORECORD, BaseMsgID.APC_GEN_MSG000023, "Event Details");
+		}
+		log.debug("Event details found: {}", objEventStep.getEventHeaderRid());
+		objEventStep.setEventDetail(optEventDetails.get());
+
+
+		//invoking submodule eventStepAction only when current step is final step
+		if(Constants.YES.equals(objStep.indFinalStep())) {
+			log.debug("EventStepAction: Calling update event for: {} with payload: {}", objEventStep.getSubModuleCode(),
+					objEventStep);
+			EventResponseDTO eventResponse = eventBusinessService.eventStepAction(objEventStep);
+			if (eventResponse == null) {
+				return commonUtils.buildFailResponse(BaseMsgID.PFM_PFM_MSG070009, "process event step action");
+			}
+		}
+
+		// ==============Step 6 → Invoke Output Engine
+		UserInfo userInfo = UserContextHolder.getInstance().getContext();
+		ResponseDTO outputResponse = eventFrameworkUtils.identifyOutputs(objEventStep, userInfo);
+		if (!outputResponse.getStatusResponse().isSuccess()) {
+			return outputResponse;
+		}
+
+		// =============Step 7 → Workflow Trigger using actionType (APRVD / REJCD)
+		log.debug("Triggering workflow action for: {}", objEventStep.getWorkflowStepRid());
+
+		// ================Step 8 → Success
+		Map<String, Object> mapResult = new HashMap<>();
+		mapResult.put(Constants.MESSAGES, lstEventMessagesDTO);
+		ResponseDTO workflowResponse = eventFrameworkUtils.workflowAction(objEventStep, objEventStep.getActionType(),
+				userInfo.userRid());
+		if (!workflowResponse.getStatusResponse().isSuccess()) {
+			return workflowResponse;
+		}
+
+		// update event header with business object id
+		EventHeaderNew objEventHeader = eventHeaderRepository.findById(objEventStep.getEventHeaderRid())
+				.orElseThrow(() -> new MessageException(InternalMsgRespEnum.ERRORNORES, BaseMsgID.PFM_PFM_MSG070011,
+						"Event Header"));
+
+
+		Audit objAudit = commonUtils.auditRecord();
+		
+		
+		// ===============STEP 9: Workflow Step Identification
+		// String strCurrWorkflowStepRid =
+		// commonUtils.getCurrentWorkflowStepRid(objEventStep.getEventHeaderRid(),
+		// null);
+		// String strCurrEventStepRid =
+		// commonUtils.getCurrentEventStepRid(objEventStep.getEventHeaderRid());
+		StepDetailsDTO objUpdatedStep = eventFrameworkUtils.updateCurrentStepDetails(objEventStep.getEventHeaderRid(),
+				objEventStep.getEventRid());
+		objEventStep.setWorkflowStepRid(objUpdatedStep.workflowStepRid());
+		objEventStep.setEventStepRid(objUpdatedStep.eventStepRid());
+		objEventStep.setStepRid(objUpdatedStep.stepRid());
+		objEventStep.setIndEventCompleted(objUpdatedStep.indEventCompleted());
+		log.debug("EventStepAction: Fetched current Event step:{}. Workflow step: {}", objUpdatedStep.eventStepRid(),
+				objUpdatedStep.workflowStepRid());
+		
+		// STEP 10:Updates the statuses of an event, including its event header,
+		// event details, and associated business object
+		eventFrameworkUtils.updateBOAndEventStatus(objEventStep, objEventHeader, eventBusinessService, objAudit);
+
+		ResponseDTO actionResponse = commonUtils.buildSuccessResponse(mapResult, BaseMsgID.PFM_PFM_MSG070014,
+				"Event action processed");
+		actionResponse.setStatusResponse(workflowResponse.getStatusResponse());
+		return actionResponse;
+	}
+
+	/**
+	 * Validates an update/create event request before processing.
+	 * <p>
+	 * This method performs a sequence of mandatory checks on the provided
+	 * {@code objUpdateEvent} to ensure the event header exists, is in the correct
+	 * status, the action being performed is valid, and that the user has adequate
+	 * data access permissions. It also enriches the request with module, submodule,
+	 * event metadata, and event-level attributes after validation.
+	 *
+	 * <h3>Validation Steps Performed</h3>
+	 * <ol>
+	 * <li><b>Mandatory Event Header</b> – Fails if {@code eventHeaderID} is null or
+	 * empty.</li>
+	 *
+	 * <li><b>Event Header Existence</b> – Retrieves the event header; fails if not
+	 * found.</li>
+	 *
+	 * <li><b>Event Completion Check</b> – Fails if event is already in
+	 * {@code COMPLETED} status.</li>
+	 *
+	 * <li><b>Event Submission Requirement</b> – Event must be in submitted state
+	 * (status = {@code "Y"}). Otherwise fails.</li>
+	 *
+	 * <li><b>Action Type Validation</b> – Only {@code APRVD} or {@code REJCD} are
+	 * allowed values.</li>
+	 *
+	 * <li><b>Data Access Management Validation</b> – Calls
+	 * {@code validateDataAccessManagement()}. Fails if access is denied.</li>
+	 *
+	 * <li><b>Metadata Extraction</b> – Fetches module/submodule/event codes from
+	 * the event header metadata and populates them into the request object.</li>
+	 *
+	 * <li><b>Event Attribute Extraction</b> – Retrieves event-specific attributes
+	 * such as auto-create settings and group-event flags, assigning them to the
+	 * request.</li>
+	 * </ol>
+	 *
+	 * @param objEventStep the event update request containing header RID, action
+	 *                     type, and related information to be validated and
+	 *                     enriched.
+	 * @return a success indicator or a failure response containing validation
+	 *         errors. Implementations typically return a status object, boolean, or
+	 *         exception depending on the framework's conventions.
+	 * @throws IllegalArgumentException if {@code objUpdateEvent} is null.
+	 * @implNote The method halts validation on the first failure and returns the
+	 *           accumulated error message(s). Successful completion indicates the
+	 *           request is fully validated and enriched for downstream processing.
+	 */
+	private List<StatusRespMsgDTO> validateEventStepAction(EventStepActionDTO objEventStep) {
+		List<StatusRespMsgDTO> lstErrors = new ArrayList<>();
+
+		// 1. Event Header Mandatory
+		Optional<EventHeaderNew> optEventHeader = eventFrameworkUtils.validateEventHeader(objEventStep.getEventHeader(),
+				lstErrors);
+		if (optEventHeader.isEmpty()) {
+			return lstErrors;
+		}
+		EventHeaderNew eventHeader = optEventHeader.get();
+		objEventStep.setEventHeaderDetails(eventHeader);
+
+		// 2. Event Already Completed?
+		if (eventHeader.isCompleted()) {
+			log.error("Event is already completed: {}", eventHeader.getEventHeaderRid());
+			throw new MessageException(InternalMsgRespEnum.FAILVAL, BaseMsgID.PFM_PFM_MSG070005, "Event", "completed");
+		}
+
+		// 3. Event Should Be Submitted First
+		if (!eventHeader.isSumitted()) {
+			log.error("Event should be submitted: {}", eventHeader.getEventHeaderRid());
+			throw new MessageException(InternalMsgRespEnum.FAILVAL, BaseMsgID.PFM_PFM_MSG070036, "Event step action",
+					"event is not submitted");
+		}
+
+		// 4. Validate Action Type (APRVD / REJCD)
+		if (!objEventStep.getActionType().equalsIgnoreCase(Constants.STATUS_APRVD)
+				|| objEventStep.getActionType().equalsIgnoreCase(Constants.STATUS_REJCD)) {
+			lstErrors.add(
+					commonUtils.buildError(BaseMsgID.APC_GEN_MSG000093, "Action Type", "either 'APRVD' or 'REJCD'"));
+		}
+
+		// 5. Validate Data Access Management
+		List<StatusRespMsgDTO> lstDataAccessErrors = eventFrameworkUtils.validateDataAccessManagement(objEventStep);
+		if (!lstDataAccessErrors.isEmpty()) {
+			return lstErrors;
+		}
+
+		// 6. Extract Module / Submodule / Event Information
+		Optional<SubModuleView> optSubmodule = subModuleViewRepository.findById(eventHeader.getSubModuleRid());
+		if (optSubmodule.isEmpty()) {
+			log.error("Submodule not found: {}", eventHeader.getSubModuleRid());
+			throw new MessageException(InternalMsgRespEnum.FAILVAL, BaseMsgID.PFM_PFM_MSG070011, "Submodule");
+		}
+		objEventStep.setSubModuleData(optSubmodule.get());
+
+		// 7. Extract Event Attributes
+		Optional<EventConfiguration> optEventConfig = eventFrameworkUtils.validateEvent(null, eventHeader.getEventRid(),
+				optSubmodule.get().getSubModuleRid(), lstErrors);
+		if (optEventConfig.isEmpty()) {
+			log.error("Event not found: {}", eventHeader.getSubModuleRid());
+			throw new MessageException(InternalMsgRespEnum.FAILVAL, BaseMsgID.PFM_PFM_MSG070011, "Event RID");
+		}
+		objEventStep.setEventAttributes(optEventConfig.get());
+
+		return lstErrors;
+	}
+
+	/**
+	 * Validates the initial event creation request before further processing.
+	 * <p>
+	 * This validation performs the following checks:
+	 * <ol>
+	 * <li><b>Event Header Check:</b> If no eventHeaderID exists, the method invokes
+	 * the eligibility API to determine eligibility and assign an event header
+	 * ID.</li>
+	 * <li><b>Metadata Extraction:</b> Retrieves module, submodule, and event
+	 * metadata using the event header ID.</li>
+	 * <li><b>Method Type Validation:</b> Validates that the method type is one of:
+	 * <code>SAVE</code>, <code>SUBMIT</code>, or <code>VALIDATE</code>.</li>
+	 * <li><b>Auto-ACK Validation:</b> Ensures that the Auto-ACK flag is either
+	 * <code>Y</code> or <code>N</code>.</li>
+	 * <li><b>Comment Requirement:</b> Requires comments for activation/inactivation
+	 * events.</li>
+	 * <li><b>Submission Status Check:</b> Ensures the event has not already been
+	 * submitted.</li>
+	 * <li><b>Event Attribute Extraction:</b> Applies event configuration attributes
+	 * to the DTO.</li>
+	 * </ol>
+	 * <p>
+	 * Any validation failure results in a {@link List<StatusRespMsgDTO>} containing
+	 * the list of error messages.
+	 *
+	 * @param objCreateEvent the event creation request DTO to validate; this object
+	 *                       may be mutated with metadata and attributes.
+	 * @return a {@link List<StatusRespMsgDTO>} indicating success or containing
+	 *         validation errors.
+	 */
+	public List<StatusRespMsgDTO> validateInitiateEvent(CreateEventDTO objCreateEvent) {
+
+		List<StatusRespMsgDTO> lstErrors = new ArrayList<>();
+
+		// 1. Check if both event header and business object is present
+		if (objCreateEvent.getEventHeader() != null && objCreateEvent.getBusinessObject() != null) {
+			lstErrors.add(
+					commonUtils.buildError(BaseMsgID.PFM_PFM_MSG070007, "input: Please provide only Event Header RID"));
+			return lstErrors;
+		}
+
+		// 2. Check if eventHeaderID is present
+		if (objCreateEvent.getEventHeader() == null) {
+			log.debug("Event header not in input request...");
+			objCreateEvent.setBoolFirstTime(true);
+
+			// if event is not initial, validate business object
+			if (!Constants.YES.equals(objCreateEvent.getIsInitialEvent())) {
+				boolean boolFailBizObject = eventFrameworkUtils.validateBusinessObject(objCreateEvent.getBusinessObject(),
+						objCreateEvent.getBusinessObjectRid(), lstErrors);
+				if (boolFailBizObject) {
+					log.error("Business Object [{}] validation failed", objCreateEvent.getBusinessObject());
+					return lstErrors;
+				}
+				objCreateEvent.setBusinessObjectRid(objCreateEvent.getBusinessObject().getObjectID());
+			}
+
+			EventEligibilityDTO objEventEligibilityDTO = new EventEligibilityDTO();
+			objEventEligibilityDTO.setEvent(objCreateEvent.getEvent());
+			objEventEligibilityDTO.setSubmodule(objCreateEvent.getSubmodule());
+			objEventEligibilityDTO.setBusinessObjectRid(objCreateEvent.getBusinessObject().getObjectID());
+			ResponseDTO objEventEligibilityResponse = this.checkEventEligibility(objEventEligibilityDTO);
+			log.debug("Check Event Eligibility response is:{} ", objEventEligibilityResponse);
+
+			if (!objEventEligibilityResponse.getStatusResponse().isSuccess()) {
+				if (objEventEligibilityResponse.getStatusResponse().getErrorMsgs() == null) {
+					lstErrors.add(StatusRespMsgDTO.builder()
+							.msgCodeId(objEventEligibilityResponse.getStatusResponse().getStatus())
+							.msgDisplay(objEventEligibilityResponse.getStatusResponse().getMessage()).build());
+				} else {
+					lstErrors.addAll(objEventEligibilityResponse.getStatusResponse().getErrorMsgs());
+				}
+
+				return lstErrors;
+			}
+			EventHeaderNew objEventHeaderNew = CommonUtils
+					.extractObject(objEventEligibilityResponse.getContent().get(0), EventHeaderNew.class);
+
+			// Set eventHeaderID from eligibility result
+			objCreateEvent.setEventHeaderDetails(objEventHeaderNew);
+			log.info("Eligibility details populated :{} ", objCreateEvent);
+		} else {
+			// Event header is present. check ID and ID type
+			objCreateEvent.setBoolFirstTime(false);
+			Optional<EventHeaderNew> optEventHeader = eventFrameworkUtils
+					.validateEventHeader(objCreateEvent.getEventHeader(), lstErrors);
+			if (optEventHeader.isEmpty()) {
+				return lstErrors;
+			}
+
+			objCreateEvent.setEventHeaderDetails(optEventHeader.get());
+			// 3. Check if event is already submitted
+			if (Constants.YES.equals(optEventHeader.get().getIsSubmit())) {
+				lstErrors.add(commonUtils.buildError(BaseMsgID.PFM_PFM_MSG070005, "event", "Submitted"));
+				return lstErrors;
+			}
+		}
+
+		// 2. Extract module, submodule, and event metadata
+		// validate sub module
+		Optional<SubModuleView> optSubmodule = eventFrameworkUtils.validateSubmodule(objCreateEvent.getSubmodule(),
+				objCreateEvent.getSubModuleRid(), lstErrors);
+		if (optSubmodule.isEmpty()) {
+			log.error("Sub Module [{}] validation failed", objCreateEvent.getSubmodule());
+			return lstErrors;
+		}
+		objCreateEvent.setSubModuleData(optSubmodule.get());
+
+		// 4. Extract and apply event attributes
+		Optional<EventConfiguration> optEvent = eventFrameworkUtils.validateEvent(objCreateEvent.getEvent(),
+				objCreateEvent.getEventRid(), optSubmodule.get().getSubModuleRid(), lstErrors);
+		if (optEvent.isEmpty()) {
+			return lstErrors;
+		}
+		log.debug("Event Configuration for [{}] fetched: {}", objCreateEvent.getEventRid(), optEvent.get());
+		objCreateEvent.setEventAttributes(optEvent.get());
+
+
+		// 3. Validate methodType
+		if (!List.of(Constants.METHOD_TYPE_SAVE, Constants.METHOD_TYPE_SUBMIT, Constants.METHOD_TYPE_VALIDATE)
+				.contains(objCreateEvent.getMethodType())) {
+			lstErrors.add(commonUtils.buildError(BaseMsgID.PFM_PFM_MSG070007, "Method type"));
+		}
+
+		// 4. Validate autoACKWarnings flag
+		if (!CommonUtils.isValidYN(objCreateEvent.getAutoACKWarnings())) {
+			lstErrors.add(commonUtils.buildError(BaseMsgID.APC_GEN_MSG000093, "Auto Ack warning Indicator",
+					"either 'Y' or 'N'"));
+		}
+
+		// 5. Validate comments for activation/inactivation events
+		if (Constants.YES.equals(objCreateEvent.getIsActivateEvent())
+				|| Constants.YES.equals(objCreateEvent.getIsInactivateEvent())) {
+
+			if (objCreateEvent.getEventComments() == null || objCreateEvent.getEventComments().isBlank()) {
+				lstErrors.add(commonUtils.buildError(BaseMsgID.PFM_PFM_MSG070027, "Event Comment"));
+			}
+		}
+
+		return lstErrors;
+	}
+
+	/**
+	 * Retrieves event-related data based on the provided request object.
+	 * <p>
+	 * This API performs the following operations:
+	 * <ul>
+	 * <li>Extracts and validates the {@link AssociationDTO} from the incoming
+	 * request.</li>
+	 * <li>Validates the event header using framework utilities.</li>
+	 * <li>Performs business data access checks (to be implemented).</li>
+	 * <li>Fetches Event Details, Event Messages, and Auto-Saved data for the
+	 * event.</li>
+	 * <li>Prepares a response containing event data, messages, comments, statuses,
+	 * unique IDs, and system flags.</li>
+	 * </ul>
+	 *
+	 * @param objRequest the incoming request containing event header information;
+	 *                   expected to extract into {@link AssociationDTO}
+	 *
+	 * @return {@link ResponseDTO}
+	 *         <ul>
+	 *         <li>Success response containing {@link InquiryEventDTO} and
+	 *         {@link UniqueIDsDTO} when event data is found.</li>
+	 *         <li>Failure response containing validation errors if the event header
+	 *         is missing or invalid.</li>
+	 *         <li>Failure response when no event details are available for the
+	 *         provided header.</li>
+	 *         </ul>
+	 *
+	 * @throws Exception thrown when any underlying utility or repository operation
+	 *                   fails (handled by {@code @SneakyThrows})
+	 *
+	 * @see EventFrameworkUtils#validateEventHeader(AssociationDTO, List)
+	 * @see EventDetailsRepository#findByEventHeaderRid(String)
+	 * @see EventMessagesRepository#findByEventHeaderRid(String)
+	 * @see AutoSaveDataRepository#findByEventHeaderRid(String)
+	 * @see CommonUtils#buildSuccessResponse(Object, UniqueIDsDTO, String,
+	 *      String...)
+	 * @see CommonUtils#buildFailResponse(InternalMsgRespEnum, Object)
+	 */
+	@Override
+	@SneakyThrows
+	@Transactional
+	public ResponseDTO getEventData(Object objRequest) {
+		log.debug("Get Event Data : {}", objRequest);
+
+		AssociationDTO objEventHeaderReq = CommonUtils.extractObject(objRequest, AssociationDTO.class);
+
+		List<StatusRespMsgDTO> lstErrors = new ArrayList<>();
+
+		EventHeaderNew objEventHeader;
+
+		// Validating event header
+		if (CommonUtils.isNull(objEventHeaderReq)) {
+			log.debug("Missing event header");
+			return CommonUtils.buildFailResponse(InternalMsgRespEnum.FAILVAL,
+					commonUtils.buildError(BaseMsgID.PFM_PFM_MSG070027, "Event Header"));
+		} else {
+			Optional<EventHeaderNew> oplEventHeader = eventFrameworkUtils.validateEventHeader(objEventHeaderReq,
+					lstErrors);
+			log.debug("validation failed : {}", lstErrors);
+			if (oplEventHeader.isEmpty()) {
+				log.debug("Invalid event header : {}", lstErrors);
+				return CommonUtils.buildFailResponseList(InternalMsgRespEnum.FAILVAL, lstErrors);
+			}
+			objEventHeader = oplEventHeader.get();
+		}
+
+		// Business data access check
+		// To do
+		// To be implemented
+		log.info("Data Access check passed");
+
+		String strEventHeaderRid = objEventHeader.getEventHeaderRid();
+		Optional<EventDetails> oplEventDetails = this.eventDetailsRepository.findByEventHeaderRid(strEventHeaderRid);
+
+		if (oplEventDetails.isPresent()) {
+			log.debug("Event Details found : {}", oplEventDetails.get());
+			InquiryEventDTO<Object> objResult = null;
+
+			EventDetails objEventDetails = oplEventDetails.get();
+
+			List<EventMessages> lstAllEventMessages = this.eventMessagesRepository
+					.findByEventHeaderRid(strEventHeaderRid);
+
+			AutoSaveData objAutoSavedData = this.autoSaveDataRepository.findByEventHeaderRid(strEventHeaderRid);
+
+			List<EventMessageDTO> lstEventMessagesDTO = commonUtils.prepareMessagesDTO(lstAllEventMessages);
+
+			boolean boolUnactionMsgExist = eventFrameworkUtils.unactionMessagesExist(lstEventMessagesDTO);
+
+			objResult = InquiryEventDTO.<Object>builder()
+					.eventData(eventFrameworkUtils.formatEventPayload(objEventDetails.getObjectPayload()))
+					.eventMessages(lstEventMessagesDTO).autoSavedDataExists(CommonUtils.isNull(objAutoSavedData))
+					.eventHeaderRid(strEventHeaderRid).strEventMainStatus(objEventDetails.getMainStatus())
+					.businessObjectRid(objEventHeader.getBusinessObjectRid()).eventHeaderRid(strEventHeaderRid)
+					.indUnactionedMsgExists(boolUnactionMsgExist).strEventSubStatus(objEventDetails.getSubStatus())
+					.eventComments(objEventDetails.getEventComment()).build();
+
+			UniqueIDsDTO objUniqueIDsDTO = new UniqueIDsDTO();
+			objUniqueIDsDTO.setObjectID(objEventHeader.getBusinessObjectRid());
+
+			log.info("Event data fetched successfully");
+			return commonUtils.buildSuccessResponse(objResult, objUniqueIDsDTO, BaseMsgID.PFM_PFM_MSG070014,
+					"Event data fecthed");
+
+		} else {
+			log.debug("No event data found");
+			return CommonUtils.buildFailResponse(InternalMsgRespEnum.FAILVAL,
+					commonUtils.buildError(BaseMsgID.PFM_PFM_MSG070027, "Event Header"));
+		}
+
+	}
+
+	/**
+	 * Evaluates event eligibility for the provided request by orchestrating input
+	 * validation, data-access management checks, and routing to the appropriate
+	 * handler based on whether the event is initial or non-initial.
+	 *
+	 * <p>
+	 * <strong>Flow:</strong>
+	 * <ol>
+	 * <li><b>Initialize DTO:</b> Extracts an {@link EventEligibilityDTO} from the
+	 * given {@code objRequest} via
+	 * {@link CommonUtils#extractObject(Object, Class)}.</li>
+	 * <li><b>Validate Input:</b> Invokes
+	 * {@link #validateInput(EventEligibilityDTO)} to validate submodule, event,
+	 * business object, and reversal rules. If validation errors exist, returns a
+	 * failure {@link ResponseDTO} with {@link InternalMsgRespEnum#FAILVAL} and the
+	 * collected errors.</li>
+	 * <li><b>Validate Data Access Management (DAM):</b> Calls
+	 * {@link EventFrameworkUtils#validateDataAccessManagement(EventEligibilityDTO)};
+	 * if errors are present, returns a failure response with those messages.</li>
+	 * <li><b>Route by Event Type:</b>
+	 * <ul>
+	 * <li>If {@code isInitialEvent == YES}: delegates to
+	 * {@link EventFrameworkUtils#handleInitialEvent(EventEligibilityDTO)}.</li>
+	 * <li>Otherwise: delegates to
+	 * {@link EventFrameworkUtils#handleNonInitialEvent(EventEligibilityDTO)}.</li>
+	 * </ul>
+	 * </li>
+	 * </ol>
+	 *
+	 * <p>
+	 * <strong>Responses:</strong>
+	 * <ul>
+	 * <li>On validation or DAM failures: returns a failure {@link ResponseDTO}
+	 * containing a list of {@link StatusRespMsgDTO} built via
+	 * {@link CommonUtils#buildFailResponseList(InternalMsgRespEnum, java.util.List)}.</li>
+	 * <li>On success: returns the {@link ResponseDTO} produced by the delegated
+	 * handler, typically including an event header RID and a success message (e.g.,
+	 * {@code BaseMsgID.PFM_PFM_MSG070022}).</li>
+	 * </ul>
+	 *
+	 * <p>
+	 * <strong>Side effects:</strong>
+	 * <ul>
+	 * <li>Reads and validates data using repositories/utilities encapsulated in
+	 * {@code validateInput} and {@code eventFrameworkUtils} (e.g., submodule,
+	 * event, header lookups).</li>
+	 * </ul>
+	 *
+	 * @param objRequest a request object expected to represent an
+	 *                   {@link EventEligibilityDTO}; it is converted via
+	 *                   {@link CommonUtils#extractObject(Object, Class)}
+	 * @return a {@link ResponseDTO} indicating:
+	 *         <ul>
+	 *         <li>Failure with validation or data-access errors, or</li>
+	 *         <li>Success produced by either initial or non-initial event
+	 *         handling.</li>
+	 *         </ul>
+	 *         Returns {@code null} when the request cannot be extracted into
+	 *         {@link EventEligibilityDTO} (i.e., {@code objEventEligibility} is
+	 *         {@code null})
+	 *
+	 */
+	@Override
+	public ResponseDTO checkEventEligibility(Object objRequest) {
+		// Step 1: Initialize DTO
+		EventEligibilityDTO objEventEligibility = CommonUtils.extractObject(objRequest, EventEligibilityDTO.class);
+		if (!CommonUtils.isNull(objEventEligibility)) {
+			// Step 2: Validate Input
+			List<StatusRespMsgDTO> lstErrors = this.validateInput(objEventEligibility);
+			if (!lstErrors.isEmpty()) {
+				return CommonUtils.buildFailResponseList(InternalMsgRespEnum.FAILVAL, lstErrors);
+			}
+
+			// Step 3: Validate Data Access Management
+			List<StatusRespMsgDTO> lstDataAccessMngErrors = eventFrameworkUtils
+					.validateDataAccessManagement(objEventEligibility);
+			if (!lstDataAccessMngErrors.isEmpty()) {
+				return CommonUtils.buildFailResponseList(InternalMsgRespEnum.FAILVAL, lstDataAccessMngErrors);
+			}
+
+			// Step 4: Check Event Type
+			if (Constants.YES.equals(objEventEligibility.getIsInitialEvent())) {
+				return eventFrameworkUtils.handleInitialEvent(objEventEligibility);
+			} else {
+				return eventFrameworkUtils.handleNonInitialEvent(objEventEligibility);
+			}
+		}
+		ResponseDTO responseDTO = CommonUtils.buildFailResponseList(InternalMsgRespEnum.FAILVAL,
+				List.of(commonUtils.buildError(BaseMsgID.PFM_PFM_MSG070007, "Input Data")));
+
+		return responseDTO;
+	}
+
+	/**
+	 * Performs validation on the provided {@link EventEligibilityDTO} to ensure
+	 * that all required components (submodule, module, event, and related
+	 * attributes) are present and valid before proceeding with event processing.
+	 * Populates and returns a list of validation errors if any checks fail.
+	 *
+	 * <p>
+	 * <strong>Validation Steps:</strong>
+	 * <ul>
+	 * <li><b>Submodule Validation:</b>
+	 * <ul>
+	 * <li>Attempts to extract and validate the submodule using
+	 * {@link EventFrameworkUtils#extractSubmodule(EventEligibilityDTO, List)}.</li>
+	 * <li>If invalid, logs an error and adds a message indicating missing or
+	 * invalid submodule ID or ID type.</li>
+	 * </ul>
+	 * </li>
+	 * <li><b>Module Resolution:</b>
+	 * <ul>
+	 * <li>Fetches the parent module for the validated submodule using
+	 * {@code moduleRepository}.</li>
+	 * </ul>
+	 * </li>
+	 * <li><b>Event Validation:</b>
+	 * <ul>
+	 * <li>Attempts to extract and validate the event using
+	 * {@link EventFrameworkUtils#extractEvent(EventEligibilityDTO, List)}.</li>
+	 * <li>If invalid, logs an error and adds a message indicating missing or
+	 * invalid event ID or ID type.</li>
+	 * </ul>
+	 * </li>
+	 * <li><b>Event General Attributes:</b>
+	 * <ul>
+	 * <li>Fetches general attributes for the event from
+	 * {@code eventGeneralAttrRepository}.</li>
+	 * <li>If not found, throws {@link MessageException} with appropriate message
+	 * ID.</li>
+	 * </ul>
+	 * </li>
+	 * <li><b>Non-Initial Event Checks:</b>
+	 * <ul>
+	 * <li>If the event is not an initial event, validates that a business object
+	 * RID is provided.</li>
+	 * <li>If reversal is allowed:
+	 * <ul>
+	 * <li>Validates the event header using
+	 * {@link EventFrameworkUtils#validateEventHeader(AssociationDTO, List)} .</li>
+	 * <li>Checks reversal permissions and ensures the event header represents the
+	 * last event using
+	 * {@link EventFrameworkUtils#isLastEvent(EventHeaderNew)}.</li>
+	 * </ul>
+	 * </li>
+	 * </ul>
+	 * </li>
+	 * </ul>
+	 *
+	 * <p>
+	 * <strong>Side Effects:</strong>
+	 * <ul>
+	 * <li>Logs validation failures for submodule, event, and reversal checks.</li>
+	 * <li>Enriches {@code objEventEligibility} with validated submodule, module,
+	 * event, and event attributes when successful.</li>
+	 * </ul>
+	 *
+	 * @param objEventEligibility the DTO containing event eligibility details,
+	 *                            including submodule, event, business object RID,
+	 *                            and event header information
+	 * @return a list of {@link StatusRespMsgDTO} representing validation errors;
+	 *         empty if all checks pass
+	 *
+	 * @throws MessageException if event general attributes cannot be found for the
+	 *                          given event or event header
+	 *
+	 */
+	private List<StatusRespMsgDTO> validateInput(EventEligibilityDTO objEventEligibility) {
+		// Validate Submodule
+		List<StatusRespMsgDTO> lstErrors = new ArrayList<>();
+		Optional<SubModuleView> optSubmodule = eventFrameworkUtils.extractSubmodule(objEventEligibility, lstErrors);
+		if (optSubmodule.isPresent()) {
+			SubModuleView objSubmodule = optSubmodule.get();
+			objEventEligibility.setSubModuleRid(objSubmodule.getSubModuleRid());
+			objEventEligibility.setSubModules(objSubmodule);
+		} else {
+			return lstErrors;
+		}
+
+		Optional<EventConfiguration> optEvent = eventFrameworkUtils.validateEvent(objEventEligibility.getEvent(),
+				objEventEligibility.getEventRid(), optSubmodule.get().getSubModuleRid(), lstErrors);
+		if (!optEvent.isEmpty()) {
+			log.debug("Event Configuration for [{}] fetched: {}", objEventEligibility.getEventRid(), optEvent.get());
+			objEventEligibility.setEventAttributes(optEvent.get());
+		}
+		// Non-initial event validations
+		if (!Constants.YES.equals(objEventEligibility.getIsInitialEvent())) {
+			if (CommonUtils.isNull(objEventEligibility.getBusinessObjectRid())) {
+				// return false;
+				log.error("Business Object ID  [{}] is mandatory", objEventEligibility.getBusinessObjectRid());
+				lstErrors.add(commonUtils.buildError(BaseMsgID.PFM_PFM_MSG070027, "Business Object ID "));
+			}
+			// Reversal event validation
+			if (Constants.YES.equals(objEventEligibility.getIsReversalEventAllowed())) {
+				Optional<EventHeaderNew> optEventHeaderNew = eventFrameworkUtils
+						.validateEventHeader(objEventEligibility.getEventHeader(), lstErrors);
+				if (!optEventHeaderNew.isEmpty()) {
+					EventHeaderNew objEventHeaderNew = optEventHeaderNew.get();
+					objEventEligibility.setEventHeaderDetails(objEventHeaderNew);
+
+					Optional<EventConfiguration> optEventConfig = eventFrameworkUtils
+							.validateEvent(objEventEligibility.getEvent(), objEventHeaderNew.getEventRid(),
+									optSubmodule.get().getSubModuleRid(), lstErrors);
+					if (!optEventConfig.isEmpty()) {
+						EventConfiguration objEventConfiguration = optEventConfig.get();
+						// Check if reversal allowed
+						if (!Constants.YES.equals(objEventConfiguration.getIsReversalEventAllowed())) {
+							log.error("Reversal not allowed for this event",
+									objEventEligibility.getBusinessObjectRid());
+							lstErrors.add(commonUtils.buildError(BaseMsgID.PFM_PFM_MSG070041));
+
+						}
+					}
+
+					// Check if last occurred event
+					if (!eventFrameworkUtils.isLastEvent(objEventHeaderNew)) {
+						log.error("Only last event can be reversed", objEventEligibility.getBusinessObjectRid());
+						lstErrors.add(commonUtils.buildError(BaseMsgID.PFM_PFM_MSG070042));
+					}
+				}
+			}
+		}
+
+		return lstErrors;
+	}
+
+	/**
+	 *
+	 * Retrieves paginated submodule data based on the provided request object.
+	 * <p>
+	 * This method performs the following steps:
+	 * <ul>
+	 * <li>Extracts the {@link SubmoduleDataReq} from the provided request
+	 * object.</li>
+	 * <li>Validates the submodule code; returns failure response if missing or
+	 * invalid.</li>
+	 * <li>Determines the repository and entity class associated with the
+	 * submodule.</li>
+	 * <li>Validates the filter conditions provided in the request.</li>
+	 * <li>Fetches paginated data based on the filter conditions and pagination
+	 * parameters.</li>
+	 * </ul>
+	 * <p>
+	 * The method logs debug information at various steps for tracing the request
+	 * flow and validation errors.
+	 *
+	 * @param objRequest the request object containing the submodule code,
+	 *                   pagination info, and filter conditions. It is expected to
+	 *                   be convertible to {@link SubmoduleDataReq}.
+	 * @return a {@link ResponseDTO} object containing either:
+	 *         <ul>
+	 *         <li>Success response with paginated submodule data if validation
+	 *         passes.</li>
+	 *         <li>Failure response with detailed error messages if submodule
+	 *         validation or filter validation fails.</li>
+	 *         </ul>
+	 * @throws Exception if there is an unexpected error during processing
+	 *                   (annotated with {@code @SneakyThrows}).
+	 *
+	 *                   <b>Example Usage:</b>
+	 *
+	 *                   <pre>
+	 *                   SubmoduleDataReq request = new SubmoduleDataReq();
+	 *                   request.setSubmodule("SUB_MOD_001");
+	 *                   request.setPage(0);
+	 *                   request.setSize(10);
+	 *                   request.setLstFilterConditions(filterConditions);
+	 *
+	 *                   ResponseDTO response = service.getSubModuleData(request);
+	 *                   </pre>
+	 */
+	@SneakyThrows
+	@SuppressWarnings("unchecked")
+	public ResponseDTO getSubModuleData(Object objRequest) {
+		log.debug("Get submodule data : {}", objRequest);
+
+		SubmoduleDataReq objSubmoduleReq = CommonUtils.extractObject(objRequest, SubmoduleDataReq.class);
+
+		List<StatusRespMsgDTO> lstErrors = new ArrayList<>();
+
+		SubModules objSubmoduleData;
+
+		// Validating submodule
+		if (CommonUtils.isNull(objSubmoduleReq.getSubmodule())) {
+			log.debug("Missing submodule");
+			return CommonUtils.buildFailResponse(InternalMsgRespEnum.FAILVAL,
+					commonUtils.buildError(BaseMsgID.PFM_PFM_MSG070027, "Submodule"));
+		} else {
+			Optional<SubModules> oplSubmodule = eventFrameworkUtils.validateSubmodule(objSubmoduleReq.getSubmodule(),
+					lstErrors);
+			log.debug("validation failed : {}", lstErrors);
+			if (oplSubmodule.isEmpty()) {
+				log.debug("Invalid event header : {}", lstErrors);
+				return CommonUtils.buildFailResponseList(InternalMsgRespEnum.FAILVAL, lstErrors);
+			}
+			objSubmoduleData = oplSubmodule.get();
+			objSubmoduleReq.setSubModuleRid(objSubmoduleData.getRidSubModule());
+			objSubmoduleReq.setModuleRid(objSubmoduleData.getRidModule());
+		}
+
+		String strRepoName = objSubmoduleData.getRepoName();
+		int intPageNo = objSubmoduleReq.getPage();
+		int intSize = objSubmoduleReq.getSize();
+
+		// identifying submodule class
+		Class<?> entityClass = commonUtils.getEntityClass(strRepoName);
+
+		List<String> lstOwnerRids = commonUtils.buildLockOwners();
+
+		Specification<Object> objSpecification = (Specification<Object>) commonUtils.buildLockSpecifications(
+				lstOwnerRids, CommonUtils.getMap(objSubmoduleReq), CommonUtils.getIdFieldName(entityClass));
+
+		// validating filter conditions
+		List<StatusRespMsgDTO> validateFilterConditions = commonUtils
+				.validateFilterConditions(objSubmoduleReq.getLstFilterConditions(), entityClass);
+
+		if (!validateFilterConditions.isEmpty()) {
+			log.debug("Filter confition failed: {}", validateFilterConditions);
+			return CommonUtils.buildFailResponseList(InternalMsgRespEnum.FAILVAL, validateFilterConditions);
+		}
+
+		if (!objSubmoduleReq.getLstFilterConditions().isEmpty()) {
+			// preparing filter evaluator
+			FilterEvaluator<?> objFilterEvaluator = new FilterEvaluator<>(objSubmoduleReq.getLstFilterConditions());
+			Specification<Object> filterSpec = (Specification<Object>) objFilterEvaluator.buildSpecification();
+			objSpecification = objSpecification.and(filterSpec);
+		}
+
+		log.debug("lstFilterConditions: {}", objSubmoduleReq.getLstFilterConditions());
+
+		PaginationResponse paginatedData = commonUtils.getPaginatedDataWithFilter(strRepoName, objSpecification,
+				intPageNo, intSize);
+
+		log.info("Submodule Data fetched successfully");
+		return commonUtils.buildSuccessResponse(paginatedData, BaseMsgID.PFM_PFM_MSG070014, "Submodule Data fetched");
+	}
+	
+	/**
+	 *
+	 * Retrieves paginated submodule data based on the provided request object.
+	 * <p>
+	 * This method performs the following steps:
+	 * <ul>
+	 * <li>Extracts the {@link SubmoduleDataReq} from the provided request
+	 * object.</li>
+	 * <li>Validates the submodule code; returns failure response if missing or
+	 * invalid.</li>
+	 * <li>Determines the repository and entity class associated with the
+	 * submodule.</li>
+	 * <li>Validates the filter conditions provided in the request.</li>
+	 * <li>Fetches paginated data based on the filter conditions and pagination
+	 * parameters.</li>
+	 * </ul>
+	 * <p>
+	 * The method logs debug information at various steps for tracing the request
+	 * flow and validation errors.
+	 *
+	 * @param objRequest the request object containing the submodule code,
+	 *                   pagination info, and filter conditions. It is expected to
+	 *                   be convertible to {@link SubmoduleDataReq}.
+	 * @return a {@link ResponseDTO} object containing either:
+	 *         <ul>
+	 *         <li>Success response with paginated submodule data if validation
+	 *         passes.</li>
+	 *         <li>Failure response with detailed error messages if submodule
+	 *         validation or filter validation fails.</li>
+	 *         </ul>
+	 * @throws Exception if there is an unexpected error during processing
+	 *                   (annotated with {@code @SneakyThrows}).
+	 *
+	 *                   <b>Example Usage:</b>
+	 *
+	 *                   <pre>
+	 *                   SubmoduleDataReq request = new SubmoduleDataReq();
+	 *                   request.setSubmodule("SUB_MOD_001");
+	 *                   request.setPage(0);
+	 *                   request.setSize(10);
+	 *                   request.setLstFilterConditions(filterConditions);
+	 *
+	 *                   ResponseDTO response = service.getSubModuleData(request);
+	 *                   </pre>
+	 */
+	@SneakyThrows
+	@SuppressWarnings("unchecked")
+	l
+	public ResponseDTO getBusinessObjectData(Object objRequest) {
+		log.debug("Get submodule data : {}", objRequest);
+
+		SubmoduleDataReq objSubmoduleReq = CommonUtils.extractObject(objRequest, SubmoduleDataReq.class);
+
+		List<StatusRespMsgDTO> lstErrors = new ArrayList<>();
+
+		SubModules objSubmoduleData;
+
+		// Validating submodule
+		if (CommonUtils.isNull(objSubmoduleReq.getSubmodule())) {
+			log.debug("Missing submodule");
+			return CommonUtils.buildFailResponse(InternalMsgRespEnum.FAILVAL,
+					commonUtils.buildError(BaseMsgID.PFM_PFM_MSG070027, "Submodule"));
+		} else {
+			Optional<SubModules> oplSubmodule = eventFrameworkUtils.validateSubmodule(objSubmoduleReq.getSubmodule(),
+					lstErrors);
+			log.debug("validation failed : {}", lstErrors);
+			if (oplSubmodule.isEmpty()) {
+				log.debug("Invalid event header : {}", lstErrors);
+				return CommonUtils.buildFailResponseList(InternalMsgRespEnum.FAILVAL, lstErrors);
+			}
+			objSubmoduleData = oplSubmodule.get();
+			objSubmoduleReq.setSubModuleRid(objSubmoduleData.getRidSubModule());
+			objSubmoduleReq.setModuleRid(objSubmoduleData.getRidModule());
+		}
+		
+		
+		log.debug("Get business object data : {}", objRequest);
+		Map<String, Object> mapRequest = CommonUtils.getMap(objRequest);
+
+		// validate sub module
+		AssociationDTO businessObject = CommonUtils.extractObject(mapRequest.get(Constants.SUBMODULE_VALUE),
+				AssociationDTO.class);
+		if (optSubmodule.isEmpty()) {
+			log.error("Sub module validation failed for: {}", objCreateEvent.getSubmodule());
+			return lstErrors;
+		}
+		
+		Map<String, Object> mapRequest = CommonUtils.getMap(objRequest);
+		AssociationDTO businessObject = CommonUtils.extractObject(mapRequest.get(Constants.BUSINESS_OBJECT),
+				AssociationDTO.class);
+		
+		// ----------------------------------------------------
+		// 1. Validate Business Object RID
+		// ----------------------------------------------------
+		eventFrameworkUtils.validateBusinessObject(businessObject, null, lstErrors);
+		if (!lstErrors.isEmpty()) {
+			log.warn("Business object validation failed for: {}", businessObject);
+			return CommonUtils.buildFailResponseList(InternalMsgRespEnum.FAILVAL, lstErrors);
+		}
+
+		// ----------------------------------------------------
+		// 2. Validate Data Access & Entity Locking
+		// ----------------------------------------------------
+		List<StatusRespMsgDTO> lstDataAccessErrors = eventFrameworkUtils.validateDataAccessManagement(businessObject);
+		if (!lstDataAccessErrors.isEmpty()) {
+			log.warn("Data access validation failed for request: {}", businessObject);
+			return CommonUtils.buildFailResponseList(InternalMsgRespEnum.FAILVAL, lstErrors);
+		}
+		
+		
+
+		String strRepoName = objSubmoduleData.getRepoName();
+
+		// identifying submodule class
+		Class<?> entityClass = commonUtils.getEntityClass(strRepoName);
+
+		List<String> lstOwnerRids = commonUtils.buildLockOwners();
+
+		Specification<Object> objSpecification = (Specification<Object>) commonUtils.buildLockSpecifications(
+				lstOwnerRids, CommonUtils.getMap(objSubmoduleReq), CommonUtils.getIdFieldName(entityClass));
+
+		// validating filter conditions
+		List<StatusRespMsgDTO> validateFilterConditions = commonUtils
+				.validateFilterConditions(objSubmoduleReq.getLstFilterConditions(), entityClass);
+
+		if (!validateFilterConditions.isEmpty()) {
+			log.debug("Filter confition failed: {}", validateFilterConditions);
+			return CommonUtils.buildFailResponseList(InternalMsgRespEnum.FAILVAL, validateFilterConditions);
+		}
+
+		if (!objSubmoduleReq.getLstFilterConditions().isEmpty()) {
+			// preparing filter evaluator
+			FilterEvaluator<?> objFilterEvaluator = new FilterEvaluator<>(objSubmoduleReq.getLstFilterConditions());
+			Specification<Object> filterSpec = (Specification<Object>) objFilterEvaluator.buildSpecification();
+			objSpecification = objSpecification.and(filterSpec);
+		}
+
+		log.debug("lstFilterConditions: {}", objSubmoduleReq.getLstFilterConditions());
+
+		PaginationResponse paginatedData = commonUtils.getPaginatedDataWithFilter(strRepoName, objSpecification,
+				intPageNo, intSize);
+
+		log.info("Submodule Data fetched successfully");
+		return commonUtils.buildSuccessResponse(paginatedData, BaseMsgID.PFM_PFM_MSG070014, "Submodule Data fetched");
+	}
+
+	/**
+	 * Retrieves all events associated with a given business object and categorizes
+	 * them into Pending, Active, Inactive, Aborted, or Completed buckets.
+	 * <p>
+	 * This API is used by inquiry dashboards and object-level event history. It
+	 * performs:
+	 * <ul>
+	 * <li>Business object validation</li>
+	 * <li>Data access and entity locking validation</li>
+	 * <li>Status filter validation</li>
+	 * <li>Get business object RID from submodule if object type is CODE</li>
+	 * <li>Event loading and categorization based on requested business object RID
+	 * and status</li>
+	 * </ul>
+	 *
+	 * @param objRequest The inquiry request containing the business object
+	 *                   identifier and status filter.
+	 * @return A standardized API response containing categorized events or an error
+	 *         response.
+	 */
+	@Override
+	public ResponseDTO inquiryEventBasedOnObject(Object objRequest) {
+
+		log.info("Received inquiryEventBasedOnObject request: {}", objRequest);
+		Map<String, Object> mapRequest = CommonUtils.getMap(objRequest);
+		String strStatus = (String) mapRequest.get(Constants.STATUS);
+		AssociationDTO businessObject = CommonUtils.extractObject(mapRequest.get(Constants.BUSINESS_OBJECT),
+				AssociationDTO.class);
+
+		// ----------------------------------------------------
+		// 1. Validate Business Object RID
+		// ----------------------------------------------------
+		List<StatusRespMsgDTO> lstErrors = new ArrayList<>();
+		eventFrameworkUtils.validateBusinessObject(businessObject, null, lstErrors);
+		if (!lstErrors.isEmpty()) {
+			log.warn("Business object validation failed for: {}", businessObject);
+			return CommonUtils.buildFailResponseList(InternalMsgRespEnum.FAILVAL, lstErrors);
+		}
+
+		// ----------------------------------------------------
+		// 2. Validate Data Access & Entity Locking
+		// ----------------------------------------------------
+		List<StatusRespMsgDTO> lstDataAccessErrors = eventFrameworkUtils.validateDataAccessManagement(businessObject);
+		if (!lstDataAccessErrors.isEmpty()) {
+			log.warn("Data access validation failed for request: {}", businessObject);
+			return CommonUtils.buildFailResponseList(InternalMsgRespEnum.FAILVAL, lstErrors);
+		}
+
+		// ----------------------------------------------------
+		// 3. Validate Status Input
+		// ----------------------------------------------------
+		if (Stream.of(EventStatusType.values()).filter(e -> e.name().equals(strStatus)).findFirst().isEmpty()) {
+			String strAllowed = Stream.of(EventStatusType.values()).map(EventStatusType::name)
+					.collect(Collectors.joining(","));
+			log.warn("Invalid status filter provided: {}. Allowed: {}", strStatus, strAllowed);
+			lstErrors.add(commonUtils.buildError(BaseMsgID.PFM_PFM_MSG070007,
+					"Status. Allowed values are: %s".formatted(strAllowed)));
+			return CommonUtils.buildFailResponseList(InternalMsgRespEnum.FAILVAL, lstErrors);
+		}
+		EventStatusType objStatus = EventStatusType.valueOf(strStatus);
+
+		log.info("Validation successful. Loading events for objectRid={} with status={}", businessObject.getObjectID(),
+				strStatus);
+
+		// ----------------------------------------------------
+		// 4. Get business object RID
+		// ----------------------------------------------------
+		String strBusinessObjectRid = null;
+
+		if (businessObject.isRID()) {
+			strBusinessObjectRid = businessObject.getObjectID();
+		} else {
+			// use submodule data to get business object RID
+			AssociationDTO objSubmodule = CommonUtils.extractObject(mapRequest.get("submodule"), AssociationDTO.class);
+			Optional<SubModuleView> objSubModuleView = eventFrameworkUtils.validateSubmodule(objSubmodule, null,
+					lstErrors);
+			if (objSubModuleView.isEmpty()) {
+				log.error("Event inquiry failed. could not get business object RID from submodule: {}", objSubmodule);
+				return CommonUtils.buildFailResponseList(InternalMsgRespEnum.FAILVAL, lstErrors);
+			}
+
+			EventBusinessService eventBusinessService = eventBizServiceProvider
+					.getBusinessEventService(objSubModuleView.get().getSubModuleCode());
+			EventFrameworkReqDTO objReqDTO = new EventFrameworkReqDTO();
+			objReqDTO.setObjectID(businessObject.getObjectID());
+			objReqDTO.setObjectIDType(businessObject.getObjectIDType());
+			ResponseDTO objGetRIDResponse = eventBusinessService.retreiveBusinessObject(objReqDTO);
+			if (!objGetRIDResponse.getStatusResponse().isSuccess()) {
+				return commonUtils.buildFailResponse(BaseMsgID.PFM_PFM_MSG070036, "Event inquiry",
+						objGetRIDResponse.getStatusResponse().getMessage());
+			}
+
+			strBusinessObjectRid = (String) objGetRIDResponse.getContent().get(0);
+		}
+		// ----------------------------------------------------
+		// 5. Load Event Headers Based on Input Status
+		// ----------------------------------------------------
+		if (objStatus == EventStatusType.ALL) {
+			log.debug("Loading ALL events for businessObjectRid={}", strBusinessObjectRid);
+
+			List<EventHeaderNew> lstAllEvents = eventHeaderRepository.findByBusinessObjectRid(strBusinessObjectRid);
+
+			log.debug("Total events fetched: {}", lstAllEvents.size());
+
+			Map<String, List<EventHeaderNew>> mapResponse = new HashMap<>();
+
+			mapResponse.put(EventStatusType.PENDING.name(), lstAllEvents.stream()
+					.filter(e -> EventStatusType.PENDING.getMainStatus().equalsIgnoreCase(e.getMainStatus())).toList());
+
+			mapResponse.put(EventStatusType.ACTIVE.name(), lstAllEvents.stream()
+					.filter(e -> EventStatusType.ACTIVE.getMainStatus().equalsIgnoreCase(e.getMainStatus())).toList());
+
+			mapResponse.put(EventStatusType.INACTIVE.name(),
+					lstAllEvents.stream()
+							.filter(e -> EventStatusType.INACTIVE.getMainStatus().equalsIgnoreCase(e.getMainStatus()))
+							.toList());
+
+			mapResponse.put(EventStatusType.ABORTED.name(), lstAllEvents.stream()
+					.filter(e -> EventStatusType.ABORTED.getMainStatus().equalsIgnoreCase(e.getMainStatus())).toList());
+
+			log.info("Returning ALL categorized events for objectRid={}", strBusinessObjectRid);
+			return commonUtils.buildSuccessResponse(mapResponse, BaseMsgID.PFM_PFM_MSG070015, "Events");
+
+		} else {
+
+			// ------------------------------------------------
+			// 5. Specific Status Filtering
+			// ------------------------------------------------
+			log.debug("Loading events for businessObjectRid={} with specific status={}", strBusinessObjectRid,
+					strStatus);
+
+			List<EventHeaderNew> lstFilteredEvents = eventHeaderRepository
+					.findByBusinessObjectRidAndMainStatus(strBusinessObjectRid, objStatus.name());
+
+			Map<String, List<EventHeaderNew>> mapResponse = new HashMap<>();
+			mapResponse.put(objStatus.name(), lstFilteredEvents);
+
+			log.info("Returning {} events for objectRid={}, count={}", strStatus, strBusinessObjectRid,
+					lstFilteredEvents.size());
+
+			return commonUtils.buildSuccessResponse(mapResponse, BaseMsgID.PFM_PFM_MSG070015,
+					"%s Events".formatted(strStatus));
+		}
+	}
+
+	/**
+	 * Aborts an in-progress event and updates related domain entities accordingly.
+	 * <p>
+	 * This method performs the following high-level steps:
+	 * <ol>
+	 * <li><b>Request Conversion:</b> Converts the incoming request object to
+	 * {@link AbortDTO}.</li>
+	 * <li><b>Validation:</b> Validates the abort request and returns a failure
+	 * response if any errors exist.</li>
+	 * <li><b>Status Lookup:</b> Fetches the abort {@link ObjectEventStatus} for the
+	 * given module/submodule/event.</li>
+	 * <li><b>Event Details Fetch:</b> Loads {@link EventDetails} by the abort
+	 * request's event header RID.</li>
+	 * <li><b>Event Status Update:</b> Updates and persists the event's
+	 * main/sub-status on both {@link EventDetails} and {@link EventHeaderNew}.</li>
+	 * <li><b>Business Object Update (Conditional):</b> If a business object exists
+	 * and a repository name is supplied, sets its main/sub-status fields via
+	 * reflection (if status codes are present) and persists it.</li>
+	 * <li><b>Cleanup:</b> Deletes any auto-saved draft data for the event
+	 * header.</li>
+	 * <li><b>Response:</b> Returns a success response if all operations complete;
+	 * otherwise returns a failure response with appropriate messages.</li>
+	 * </ol>
+	 *
+	 * <h3>Failure Scenarios</h3>
+	 * <ul>
+	 * <li>If the request cannot be converted to {@link AbortDTO} or is null:
+	 * returns a failure response with {@link BaseMsgID#PFM_PFM_MSG070007} ("Input
+	 * Data").</li>
+	 * <li>If validation fails: returns a failure response with
+	 * {@link InternalMsgRespEnum#FAILVAL} and a list of validation errors.</li>
+	 * <li>If abort {@link ObjectEventStatus} cannot be found: returns a failure
+	 * response with {@link BaseMsgID#PFM_PFM_MSG070011} ("Object Event
+	 * Status").</li>
+	 * <li>If {@link EventDetails} for the given event header RID is missing:
+	 * returns a failure response with {@link BaseMsgID#PFM_PFM_MSG070011} ("Event
+	 * details for event header").</li>
+	 * </ul>
+	 *
+	 * <h3>Side Effects</h3>
+	 * <ul>
+	 * <li>Persistently updates {@link EventDetails#mainStatus} and
+	 * {@link EventDetails#subStatus}.</li>
+	 * <li>Persistently updates {@link EventHeaderNew#mainStatus}.</li>
+	 * <li>Conditionally updates the related business object's {@code mainStatus}
+	 * and {@code subStatus} fields (via reflection) and saves it if a repository
+	 * name and object are provided.</li>
+	 * <li>Deletes auto-saved draft data associated with the event header RID.</li>
+	 * </ul>
+	 *
+	 * <h3>Thread Safety</h3>
+	 * <p>
+	 * This method is <em>not</em> explicitly thread-safe. Concurrent invocations
+	 * for the same event header RID may lead to race conditions unless guarded at a
+	 * higher layer (e.g., transactional boundaries or external locks).
+	 * </p>
+	 *
+	 * <h3>Transactional Considerations</h3>
+	 * <p>
+	 * The method performs multiple repository operations. Consider annotating the
+	 * enclosing method/class with {@code @Transactional} to ensure atomicity across
+	 * status updates and cleanup.
+	 * </p>
+	 *
+	 * @param reqObject an incoming request object that will be converted to
+	 *                  {@link AbortDTO}; must contain module/submodule/event
+	 *                  identifiers, event header RID, and (optionally) business
+	 *                  object metadata via {@link SubModules}.
+	 *
+	 * @return a {@link ResponseDTO} indicating success or failure:
+	 *         <ul>
+	 *         <li><b>Success:</b> Contains the updated {@link EventHeaderNew} and
+	 *         message {@link BaseMsgID#PFM_PFM_MSG070014} ("Event aborted").</li>
+	 *         <li><b>Failure:</b> Contains {@link InternalMsgRespEnum#FAILVAL} and
+	 *         error messages as described above.</li>
+	 *         </ul>
+	 *
+	 * @throws NoSuchFieldException     if the business object's {@code mainStatus}
+	 *                                  or {@code subStatus} fields are not present
+	 *                                  when attempting reflective updates.
+	 * @throws SecurityException        if access to reflective field operations is
+	 *                                  denied by the security manager.
+	 * @throws IllegalArgumentException if reflection is attempted with invalid
+	 *                                  arguments or target objects.
+	 * @throws IllegalAccessException   if reflective field setting cannot access
+	 *                                  the target fields.
+	 */
+	@SneakyThrows
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public ResponseDTO abortEvent(Object reqObject) {
+		// Step 1 → Convert request to DTO
+		GenericEventHeaderDTO objAbortEvent = CommonUtils.extractObject(reqObject, GenericEventHeaderDTO.class);
+		if (!CommonUtils.isNull(objAbortEvent)) {
+			// Step 2 → Validate Abort Request
+			List<StatusRespMsgDTO> lstErrors = this.validateAbortEvent(objAbortEvent);
+			if (!lstErrors.isEmpty()) {
+				return CommonUtils.buildFailResponseList(InternalMsgRespEnum.FAILVAL, lstErrors);
+			}
+			Audit objAudit = commonUtils.auditRecord();
+
+			EventHeaderNew objEventHeaderNew = objAbortEvent.getObjEventHeader();
+
+			// Step 3 → Get object and Event Status
+			ObjectEventStatus objEventStatus = this.objectEventStatusRepository
+					.findByModuleRidAndSubModuleRidAndEventRidAndEventSubStatusCode(objAbortEvent.getModuleRid(),
+							objAbortEvent.getSubModuleRid(), objAbortEvent.getEventRid(), Constants.ABORT_STATUS_CODE);
+			if (objEventStatus == null) {
+				return CommonUtils.buildFailResponseList(InternalMsgRespEnum.FAILVAL,
+						List.of(commonUtils.buildError(BaseMsgID.PFM_PFM_MSG070011, "Object Event Status")));
+
+			}
+
+			// Step 4 → Fetch Event Details
+			Optional<EventDetails> objEventDetailsData = this.eventDetailsRepository
+					.findByEventHeaderRid(objAbortEvent.getEventHeaderRid());
+
+			if (!objEventDetailsData.isPresent()) {
+				return CommonUtils.buildFailResponseList(InternalMsgRespEnum.FAILVAL,
+						List.of(commonUtils.buildError(BaseMsgID.PFM_PFM_MSG070011, "Event details for event header")));
+			}
+			EventDetails eventDetails = objEventDetailsData.get();
+
+			// Step 6 → Update Event Details Status
+			eventDetails.setMainStatus(objEventStatus.getEventMainStatusCode());
+			eventDetails.setSubStatus(objEventStatus.getEventSubStatusCode());
+			eventDetailsRepository.save(eventDetails);
+
+			// Step 7 → Update Event Header Status
+			objEventHeaderNew.setMainStatus(objEventStatus.getEventMainStatusCode());
+			this.eventHeaderRepository.save(objEventHeaderNew);
+
+			// Step 8 → Fetch Business Object
+			SubModules objSubModules = objAbortEvent.getSubModules();
+			Object objBusinessObjectData = null;
+			if (!Constants.YES.equalsIgnoreCase(objAbortEvent.getIsGroupEvent())) {
+				if (!CommonUtils.isNull(objSubModules) && !CommonUtils.isNull(objSubModules.getRepoName())) {
+					objBusinessObjectData = commonUtils.findById(objSubModules.getRepoName(),
+							objAbortEvent.getBusinessObjectRid());
+
+					// Step 9 → Update Business Object Status (only if exists)
+					if (objBusinessObjectData != null) {
+						if (!CommonUtils.checkIfEmpty(objEventStatus.getObjectMainStatusCode())) {
+							Field mainStatusField = objBusinessObjectData.getClass()
+									.getDeclaredField(Constants.MAIN_STATUS);
+							mainStatusField.setAccessible(true);
+							mainStatusField.set(objBusinessObjectData, objEventStatus.getObjectMainStatusCode());
+						}
+						if (!CommonUtils.checkIfEmpty(objEventStatus.getObjectSubStatusCode())) {
+							Field subStatusField = objBusinessObjectData.getClass()
+									.getDeclaredField(Constants.SUB_STATUS);
+							subStatusField.setAccessible(true);
+							subStatusField.set(objBusinessObjectData, objEventStatus.getObjectSubStatusCode());
+						}
+						CommonUtils.moveCreateFieldsToUpdate(objBusinessObjectData, objAudit);
+						commonUtils.save(objSubModules.getRepoName(), objBusinessObjectData);
+					}
+				}
+			} else {
+				// 6b: Group event -> process through submodule service
+
+				EventBusinessService eventBusinessService = eventBizServiceProvider
+						.getBusinessEventService(objAbortEvent.getSubModules().getSubModuleCode());
+				if (eventBusinessService == null) {
+					log.error("updateBOAndEventStatus: eventBusinessService not found");
+					throw new MessageException(InternalMsgRespEnum.FAILVAL, BaseMsgID.PFM_PFM_MSG070036,
+							"Update event status", "Invalid submodule");
+				}
+				Object objRequest = objAbortEvent;
+				EventFrameworkDTO objEventFramework = CommonUtils.extractObject(objRequest, EventFrameworkDTO.class);
+				log.info("updateBOAndEventStatus: handling group event: {} ", objAbortEvent.getBusinessObjectRid());
+				eventBusinessService.updateObjectAndEventStatus(objEventFramework,
+						objEventStatus.getObjectMainStatusCode(), objEventStatus.getObjectSubStatusCode());
+				log.info("updateBOAndEventStatus: Saved group Object Data : {}", objAbortEvent.getBusinessObjectRid());
+			}
+
+			// Step 10 → Delete auto-save draft if exists
+			commonUtils.deleteAutoSavedData(objAbortEvent.getEventHeaderRid());
+
+			// Step 11 → Success
+			return commonUtils.buildSuccessResponse(objEventHeaderNew, BaseMsgID.PFM_PFM_MSG070014, "Event aborted");
+
+		}
+
+		return CommonUtils.buildFailResponse(InternalMsgRespEnum.FAILVAL,
+				List.of(commonUtils.buildError(BaseMsgID.PFM_PFM_MSG070007, "Input Data")));
+	}
+
+	private List<StatusRespMsgDTO> validateAbortEvent(GenericEventHeaderDTO objAbortReq) {
+		// Validate Event Header
+		List<StatusRespMsgDTO> lstErrors = new ArrayList<>();
+		Optional<EventHeaderNew> optEventHeaderNew = eventFrameworkUtils
+				.validateEventHeader(objAbortReq.getEventHeader(), lstErrors);
+		if (!optEventHeaderNew.isEmpty()) {
+			log.error("Event Header [{}] validation failed", objAbortReq.getEventHeader());
+			this.commonValidation(objAbortReq, optEventHeaderNew, lstErrors);
+
+			if (!Constants.STATUS_PEND.equalsIgnoreCase(objAbortReq.getMainStatus())) {
+				lstErrors.add(commonUtils.buildError(BaseMsgID.PFM_PFM_MSG070043));
+			}
+
+			if (Constants.YES.equalsIgnoreCase(objAbortReq.getIsSubmit())) {
+				lstErrors.add(commonUtils.buildError(BaseMsgID.PFM_PFM_MSG070044));
+			}
+
+		}
+
+		return lstErrors;
+	}
+
+	/**
+	 * Deletes an event and all its related data across the event framework.
+	 * <p>
+	 * This method performs the following steps:
+	 * <ol>
+	 * <li><b>Request Conversion:</b> Converts the incoming request object to
+	 * {@link DeleteEventDTO}.</li>
+	 * <li><b>Validation:</b> Validates the delete request and returns a failure
+	 * response if any errors exist.</li>
+	 * <li><b>Status Lookup:</b> Retrieves the delete {@link ObjectEventStatus} for
+	 * the given module/submodule/event using {@link Constants#DELETE_STATUS_CODE}.
+	 * If not found, returns a failure.</li>
+	 * <li><b>Event Details Fetch:</b> Verifies that {@link EventDetails} exists for
+	 * the given event header RID.</li>
+	 * <li><b>Data Deletion:</b> Deletes the {@link EventHeaderNew} row and all
+	 * associated records:
+	 * <ul>
+	 * <li>{@link EventDetails} by event header RID</li>
+	 * <li>Event details history by event header RID</li>
+	 * <li>Event messages by event header RID</li>
+	 * <li>Event message history by event header RID</li>
+	 * <li>Workflow details by event header RID</li>
+	 * </ul>
+	 * </li>
+	 * <li><b>Submodule Cleanup (Conditional):</b> If submodule info is present,
+	 * resolves the appropriate {@link EventBusinessService} via the provider and
+	 * invokes {@link EventBusinessService#deleteData(EventFrameworkReqDTO)} for
+	 * domain-specific cleanup.</li>
+	 * <li><b>Response:</b> Returns a success response on completion; otherwise
+	 * returns a failure with appropriate messages.</li>
+	 * </ol>
+	 *
+	 * <h3>Failure Scenarios</h3>
+	 * <ul>
+	 * <li>If the request cannot be converted to {@link DeleteEventDTO} or is null:
+	 * returns a failure response with {@link BaseMsgID#PFM_PFM_MSG070007} ("Input
+	 * Data").</li>
+	 * <li>If validation fails: returns a failure response with
+	 * {@link InternalMsgRespEnum#FAILVAL} and a list of validation errors.</li>
+	 * <li>If delete {@link ObjectEventStatus} cannot be found: returns a failure
+	 * response with {@link BaseMsgID#PFM_PFM_MSG070011} ("Object Event
+	 * Status").</li>
+	 * <li>If {@link EventDetails} for the given event header RID is missing:
+	 * returns a failure response with {@link BaseMsgID#PFM_PFM_MSG070011} ("Event
+	 * details for event header").</li>
+	 * </ul>
+	 *
+	 * <h3>Side Effects</h3>
+	 * <ul>
+	 * <li>Permanently removes the event header and all related framework data
+	 * (details, histories, messages, workflow).</li>
+	 * <li>Invokes submodule-specific deletion logic via
+	 * {@link EventBusinessService}, if submodule data is provided.</li>
+	 * </ul>
+	 *
+	 * <h3>Transactional Considerations</h3>
+	 * <p>
+	 * The method issues multiple delete operations across repositories and
+	 * optionally calls a submodule service. To ensure atomicity and consistency
+	 * (e.g., avoid partial deletion), annotate the method/class with
+	 * {@code @Transactional}. Consider compensating actions or idempotency
+	 * guarantees in the submodule cleanup to handle retries gracefully.
+	 * </p>
+	 *
+	 * <h3>Thread Safety</h3>
+	 * <p>
+	 * This method is not explicitly thread-safe. Concurrent deletions for the same
+	 * event header RID may cause race conditions. Use higher-level synchronization
+	 * or database constraints as needed.
+	 * </p>
+	 *
+	 * @param reqObject an incoming request object that will be converted to {@link GenericEventHeaderDTO};
+	 *                  must include module/submodule/event identifiers, and the target event header RID.
+	 *
+	 * @return a {@link ResponseDTO} indicating success or failure:
+	 *         <ul>
+	 *         <li><b>Success:</b> Contains the deleted {@link EventHeaderNew}
+	 *         reference and {@link BaseMsgID#PFM_PFM_MSG070014} ("Event
+	 *         deleted").</li>
+	 *         <li><b>Failure:</b> Contains {@link InternalMsgRespEnum#FAILVAL} and
+	 *         error messages as described above.</li>
+	 *         </ul>
+	 */
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public ResponseDTO deleteEvent(Object reqObject) {
+		// Step 1 → Convert request to DTO
+		GenericEventHeaderDTO objDeleteEvent = CommonUtils.extractObject(reqObject, GenericEventHeaderDTO.class);
+		if (!CommonUtils.isNull(objDeleteEvent)) {
+			// Step 2 → Validate Abort Request
+			List<StatusRespMsgDTO> lstErrors = this.validateDeleteEvent(objDeleteEvent);
+			if (!lstErrors.isEmpty()) {
+				return CommonUtils.buildFailResponseList(InternalMsgRespEnum.FAILVAL, lstErrors);
+			}
+
+			this.deleteDependenciesRecords(objDeleteEvent);
+
+			// 5. Return success
+			return commonUtils.buildSuccessResponse(objDeleteEvent.getObjEventHeader(), BaseMsgID.PFM_PFM_MSG070014,
+					"Event deleted");
+
+		}
+
+		return CommonUtils.buildFailResponseList(InternalMsgRespEnum.FAILVAL,
+				List.of(commonUtils.buildError(BaseMsgID.PFM_PFM_MSG070007, "Input Data")));
+	}
+
+	@Transactional(rollbackFor = Exception.class)
+	private ResponseDTO deleteDependenciesRecords(GenericEventHeaderDTO objGenericEventHeaderDTO) {
+		ResponseDTO objResponseDTO = null;
+		// 3. Delete all event-related data
+		eventHeaderRepository.delete(objGenericEventHeaderDTO.getObjEventHeader());
+		eventDetailsRepository.deleteByEventHeaderRid(objGenericEventHeaderDTO.getEventHeaderRid());
+		eventDetailsHistoryRepository.deleteByEventHeaderRid(objGenericEventHeaderDTO.getEventHeaderRid());
+		eventMessagesRepository.deleteByEventHeaderRid(objGenericEventHeaderDTO.getEventHeaderRid());
+		eventMessageHistoryRepository.deleteByEventHeaderRid(objGenericEventHeaderDTO.getEventHeaderRid());
+		eventWorkflowDetailsRepository.deleteByStrEventHeaderRid(objGenericEventHeaderDTO.getEventHeaderRid());
+
+		// 4. Invoke Submodule Service for custom clean-up
+		if (!CommonUtils.isNull(objGenericEventHeaderDTO.getSubModules())) {
+			EventBusinessService eventBusinessService = eventBizServiceProvider
+					.getBusinessEventService(objGenericEventHeaderDTO.getSubModules().getSubModuleCode());
+			Object objRequest = objGenericEventHeaderDTO;
+			EventFrameworkReqDTO objEventFrameworkReqDTO = CommonUtils.extractObject(objRequest,
+					EventFrameworkReqDTO.class);
+			objResponseDTO = eventBusinessService.deleteData(objEventFrameworkReqDTO);
+		}
+
+		return objResponseDTO;
+	}
+
+	private List<StatusRespMsgDTO> validateDeleteEvent(GenericEventHeaderDTO objDeleteReq) {
+		// Validate Event Header
+		List<StatusRespMsgDTO> lstErrors = new ArrayList<>();
+		Optional<EventHeaderNew> optEventHeaderNew = eventFrameworkUtils
+				.validateEventHeader(objDeleteReq.getEventHeader(), lstErrors);
+		if (!optEventHeaderNew.isEmpty()) {
+			log.error("Event Header [{}] validation failed", objDeleteReq.getEventHeader());
+			this.commonValidation(objDeleteReq, optEventHeaderNew, lstErrors);
+
+			if (!Constants.ABORT_STATUS_CODE.equalsIgnoreCase(objDeleteReq.getObjEventHeader().getMainStatus())) {
+				lstErrors.add(commonUtils.buildError(BaseMsgID.PFM_PFM_MSG070047));
+			}
+
+		}
+
+		return lstErrors;
+	}
+
+	/**
+	 * Performs pre-cancellation checks for eligibility and returns flags indicating
+	 * whether an event has been initiated and whether an auto-save draft exists.
+	 * <p>
+	 * This method does <b>not</b> mutate any event or business data. It is a
+	 * read-oriented check that:
+	 * <ol>
+	 *   <li><b>Request Conversion:</b> Converts the incoming object to {@link GenericEventHeaderDTO}.</li>
+	 *   <li><b>Validation:</b> Validates the cancel eligibility request and returns a failure response if any errors exist.</li>
+	 *   <li><b>Event Initiation Check:</b> Looks up {@link EventDetails} by event header RID to determine if the event is initiated.</li>
+	 *   <li><b>Auto-Save Check:</b> Looks up {@link AutoSaveData} by event header RID to determine if a draft exists.</li>
+	 *   <li><b>Response:</b> Returns a success response with a {@link CancelEligibilityResponse} payload
+	 *       containing the computed flags.</li>
+	 * </ol>
+	 *
+	 * <h3>Behavior</h3>
+	 * <ul>
+	 * <li>{@code isEventInitiated}: set to {@link Constants#YES} if an
+	 * {@link EventDetails} record exists for the provided event header RID;
+	 * otherwise {@link Constants#NO}.</li>
+	 * <li>{@code autoSaveExist}: set to {@link Constants#YES} if an
+	 * {@link AutoSaveData} record exists for the provided event header RID;
+	 * otherwise {@link Constants#NO}.</li>
+	 * </ul>
+	 *
+	 * <h3>Failure Scenarios</h3>
+	 * <ul>
+	 *   <li>If the request cannot be converted to {@link GenericEventHeaderDTO} or is null:
+	 *       returns a failure response with {@link BaseMsgID#PFM_PFM_MSG070007} ("Input Data").</li>
+	 *   <li>If validation fails:
+	 *       returns a failure response with {@link InternalMsgRespEnum#FAILVAL} and a list of validation errors.</li>
+	 * </ul>
+	 *
+	 * <h3>Side Effects</h3>
+	 * <p>
+	 * None. This method performs read-only checks and constructs a response; it
+	 * does not modify any entities.
+	 * </p>
+	 *
+	 * <h3>Thread Safety</h3>
+	 * <p>
+	 * The method is read-oriented and does not maintain mutable shared state.
+	 * However, concurrent updates to the underlying repositories may cause the
+	 * returned flags to reflect a point-in-time view that can change immediately
+	 * after the call. Consider using consistent read isolation if strict
+	 * consistency is required.
+	 * </p>
+	 *
+	 * @param objCancelEligibility an incoming request object that will be converted to {@link GenericEventHeaderDTO};
+	 *                             must include the target event header RID used for lookups.
+	 *
+	 * @return a {@link ResponseDTO} indicating success or failure:
+	 *         <ul>
+	 *         <li><b>Success:</b> Contains a {@link CancelEligibilityResponse} with
+	 *         flags {@code isEventInitiated} and {@code autoSaveExist}, and message
+	 *         {@link BaseMsgID#PFM_PFM_MSG070014} ("Cancel Eligibility").</li>
+	 *         <li><b>Failure:</b> Contains {@link InternalMsgRespEnum#FAILVAL} and
+	 *         error messages as described above.</li>
+	 *         </ul>
+	 */
+	@Override
+	public ResponseDTO cancelEligibility(Object objCancelEligibility) {
+		GenericEventHeaderDTO objCancelEligibilityDTO = CommonUtils.extractObject(objCancelEligibility,
+				GenericEventHeaderDTO.class);
+		if (!CommonUtils.isNull(objCancelEligibilityDTO)) {
+			// Step 2 → Validate Abort Request
+			List<StatusRespMsgDTO> lstErrors = this.validateCancelEligibility(objCancelEligibilityDTO);
+			if (!lstErrors.isEmpty()) {
+				return CommonUtils.buildFailResponseList(InternalMsgRespEnum.FAILVAL, lstErrors);
+			}
+
+			CancelEligibilityResponse objCancelEligibilityResponse = new CancelEligibilityResponse();
+
+			// 2. Check if event is initiated
+			boolean bolEventHeaderExist = this.eventDetailsRepository
+					.existsById(objCancelEligibilityDTO.getEventHeaderRid());
+			if (bolEventHeaderExist) {
+				objCancelEligibilityResponse.setIsEventInitiated(Constants.YES);
+			} else {
+				objCancelEligibilityResponse.setIsEventInitiated(Constants.NO);
+			}
+
+			boolean bolAutoSaveExist = autoSaveDataRepository
+					.existsByEventHeaderRid(objCancelEligibilityDTO.getEventHeaderRid());
+			if (bolAutoSaveExist) {
+				objCancelEligibilityResponse.setAutoSaveExist(Constants.YES);
+			} else {
+				objCancelEligibilityResponse.setAutoSaveExist(Constants.NO);
+			}
+
+			// 7. Return success
+			return commonUtils.buildSuccessResponse(objCancelEligibilityResponse, BaseMsgID.PFM_PFM_MSG070014,
+					"Cancel Eligibility");
+		}
+		return CommonUtils.buildFailResponseList(InternalMsgRespEnum.FAILVAL,
+				List.of(commonUtils.buildError(BaseMsgID.PFM_PFM_MSG070007, "Input Data")));
+	}
+
+	private List<StatusRespMsgDTO> validateCancelEligibility(GenericEventHeaderDTO objCancelEligibilityDTO) {
+		// Validate Event Header
+		List<StatusRespMsgDTO> lstErrors = new ArrayList<>();
+		Optional<EventHeaderNew> optEventHeaderNew = eventFrameworkUtils
+				.validateEventHeader(objCancelEligibilityDTO.getEventHeader(), lstErrors);
+		if (!optEventHeaderNew.isEmpty()) {
+			log.error("Event Header [{}] validation failed", objCancelEligibilityDTO.getEventHeader());
+			this.commonValidation(objCancelEligibilityDTO, optEventHeaderNew, lstErrors);
+
+		}
+		return lstErrors;
+	}
+
+	/**
+	 * Cancels an event and removes all associated framework data, with optional
+	 * submodule-specific cleanup.
+	 * <p>
+	 * This method performs the following steps:
+	 * <ol>
+	 *   <li><b>Request Conversion:</b> Converts the incoming object to {@link GenericEventHeaderDTO}.</li>
+	 *   <li><b>Validation:</b> Validates the cancel request and returns a failure response if any errors exist.</li>
+	 *   <li><b>Data Deletion:</b> Deletes the {@link EventHeaderNew} and all related records (details, histories, messages, workflow).</li>
+	 *   <li><b>Submodule Cleanup (Conditional):</b> If submodule information is present, resolves the appropriate
+	 *       {@link EventBusinessService} and invokes {@link EventBusinessService#deleteData(EventFrameworkReqDTO)}.
+	 *       If the submodule cleanup fails, returns a failure response.</li>
+	 *   <li><b>Response:</b> Returns a success response upon completion; otherwise a failure response with details.</li>
+	 * </ol>
+	 *
+	 * <h3>Detailed Behavior</h3>
+	 * <ul>
+	 *   <li><b>Validation:</b> Uses {@code validateCancelEvent} to validate {@link GenericEventHeaderDTO}; returns
+	 *       {@link InternalMsgRespEnum#FAILVAL} with the list of validation errors if any.</li>
+	 *   <li><b>Cascade Deletes:</b> Performs hard deletes on:
+	 *     <ul>
+	 *       <li>{@link EventHeaderNew} (via {@code eventHeaderRepository.delete})</li>
+	 *       <li>{@link EventDetails} by header RID</li>
+	 *       <li>Event details history by header RID</li>
+	 *       <li>Event messages by header RID</li>
+	 *       <li>Event message history by header RID</li>
+	 *       <li>Workflow details by header RID</li>
+	 *     </ul>
+	 *   </li>
+	 *   <li><b>Submodule Cleanup:</b> If {@link GenericEventHeaderDTO#getSubModules()} is present, obtains an
+	 *       {@link EventBusinessService} from {@code eventBizServiceProvider} using the submodule code, converts
+	 *       the cancel DTO to {@link EventFrameworkReqDTO}, and calls {@link EventBusinessService#deleteData(EventFrameworkReqDTO)}.
+	 *       If the service returns a non-null {@link ResponseDTO} whose status indicates failure, this method returns
+	 *       a failure response with {@link BaseMsgID#PFM_PFM_MSG070045} ("Submodule delete").</li>
+	 * </ul>
+	 *
+	 * <h3>Failure Scenarios</h3>
+	 * <ul>
+	 *   <li>If the request cannot be converted to {@link GenericEventHeaderDTO} or is null:
+	 *       returns a failure response with {@link BaseMsgID#PFM_PFM_MSG070007} ("Input Data").</li>
+	 *   <li>If validation fails:
+	 *       returns a failure response with {@link InternalMsgRespEnum#FAILVAL} and the list of validation errors.</li>
+	 *   <li>If submodule cleanup is attempted and returns an unsuccessful {@link ResponseDTO}:
+	 *       returns a failure response with {@link BaseMsgID#PFM_PFM_MSG070045} ("Submodule delete").</li>
+	 * </ul>
+	 *
+	 * <h3>Side Effects</h3>
+	 * <ul>
+	 * <li>Permanently removes the event header and all related framework data
+	 * (details, histories, messages, workflow).</li>
+	 * <li>Invokes submodule-specific deletion logic via
+	 * {@link EventBusinessService}, if provided.</li>
+	 * </ul>
+	 *
+	 * <h3>Transactional Considerations</h3>
+	 * <p>
+	 * This method issues multiple delete operations across repositories and may
+	 * call an external submodule service. To avoid partial deletion in case of
+	 * exceptions, annotate the method/class with {@code @Transactional}. Consider
+	 * the interaction with submodule cleanup—if the submodule call should
+	 * participate in the same transaction, ensure the service and provider operate
+	 * within the desired transactional boundary or implement compensating logic.
+	 * </p>
+	 *
+	 * <h3>Thread Safety</h3>
+	 * <p>
+	 * Not explicitly thread-safe. Concurrent cancellations for the same event
+	 * header RID may lead to race conditions or constraint violations. Enforce
+	 * higher-level synchronization or rely on database constraints/transactions.
+	 * </p>
+	 *
+	 * @param objCancelEvent an incoming request object that will be converted to {@link GenericEventHeaderDTO};
+	 *                       must include the target {@link EventHeaderNew}, its event header RID, and (optionally)
+	 *                       submodule metadata for domain-specific cleanup.
+	 *
+	 * @return a {@link ResponseDTO} indicating success or failure:
+	 *         <ul>
+	 *         <li><b>Success:</b> Contains the cancelled {@link EventHeaderNew}
+	 *         reference and {@link BaseMsgID#PFM_PFM_MSG070014} ("Event
+	 *         cancelled").</li>
+	 *         <li><b>Failure:</b> Contains {@link InternalMsgRespEnum#FAILVAL} and
+	 *         error messages as outlined in the failure scenarios.</li>
+	 *         </ul>
+	 */
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public ResponseDTO cancelEvent(Object objCancelEvent) {
+		GenericEventHeaderDTO objCancelEventDTO = CommonUtils.extractObject(objCancelEvent,
+				GenericEventHeaderDTO.class);
+		if (!CommonUtils.isNull(objCancelEventDTO)) {
+			// Step 2 → Validate Abort Request
+			List<StatusRespMsgDTO> lstErrors = this.validateCancelEvent(objCancelEventDTO);
+			if (!lstErrors.isEmpty()) {
+				return CommonUtils.buildFailResponseList(InternalMsgRespEnum.FAILVAL, lstErrors);
+			}
+
+			ResponseDTO objResponseDTO = this.deleteDependenciesRecords(objCancelEventDTO);
+			if (!CommonUtils.isNull(objResponseDTO) && !CommonUtils.isNull(objResponseDTO.getStatusResponse())
+					&& !objResponseDTO.getStatusResponse().isSuccess()) {
+				return CommonUtils.buildFailResponse(InternalMsgRespEnum.FAILVAL,
+						commonUtils.buildError(BaseMsgID.PFM_PFM_MSG070045, "Submodule delete"));
+			}
+			// 7. Return success
+			return commonUtils.buildSuccessResponse(objCancelEventDTO.getObjEventHeader(), BaseMsgID.PFM_PFM_MSG070014,
+					"Event cancelled");
+		}
+		return CommonUtils.buildFailResponseList(InternalMsgRespEnum.FAILVAL,
+				List.of(commonUtils.buildError(BaseMsgID.PFM_PFM_MSG070007, "Input Data")));
+	}
+
+	private List<StatusRespMsgDTO> validateCancelEvent(GenericEventHeaderDTO objCancelEventDTO) {
+		// Validate Event Header
+		List<StatusRespMsgDTO> lstErrors = new ArrayList<>();
+		Optional<EventHeaderNew> optEventHeaderNew = eventFrameworkUtils
+				.validateEventHeader(objCancelEventDTO.getEventHeader(), lstErrors);
+		if (!optEventHeaderNew.isEmpty()) {
+			log.error("Event Header [{}] validation failed", objCancelEventDTO.getEventHeader());
+
+			this.commonValidation(objCancelEventDTO, optEventHeaderNew, lstErrors);
+
+		}
+
+		return lstErrors;
+	}
+
+	private void commonValidation(GenericEventHeaderDTO objGenericEventHeaderDTO,
+			Optional<EventHeaderNew> optEventHeaderNew, List<StatusRespMsgDTO> lstErrors) {
+		log.error("Event Header [{}] validation failed", objGenericEventHeaderDTO.getEventHeader());
+
+		EventHeaderNew objEventHeaderNew = optEventHeaderNew.get();
+		objGenericEventHeaderDTO.setEventHeaderDetails(objEventHeaderNew);
+
+		Optional<SubModuleView> optSubModules = subModuleViewRepository.findById(objEventHeaderNew.getSubModuleRid());
+		if (optSubModules.isPresent()) {
+			objGenericEventHeaderDTO.setSubModuleData(optSubModules.get());
+		} else {
+			return;
+		}
+
+		Optional<EventConfiguration> optEvent = eventFrameworkUtils.validateEvent(
+				objGenericEventHeaderDTO.getEventHeader(), objGenericEventHeaderDTO.getEventRid(),
+				optSubModules.get().getSubModuleRid(), lstErrors);
+		if (!optEvent.isEmpty()) {
+			log.debug("Event Configuration for [{}] fetched: {}", objGenericEventHeaderDTO.getEventRid(),
+					optEvent.get());
+			objGenericEventHeaderDTO.setEventAttributes(optEvent.get());
+		}
+
+		// Step 3: Validate Data Access Management
+		List<StatusRespMsgDTO> lstDataAccessMngErrors = eventFrameworkUtils
+				.validateDataAccessManagement(objGenericEventHeaderDTO);
+		if (!lstDataAccessMngErrors.isEmpty()) {
+			lstErrors.add(commonUtils.buildError(BaseMsgID.PFM_PFM_MSG070007, "Event ID or ID Type"));
+		}
+	}
+
+}

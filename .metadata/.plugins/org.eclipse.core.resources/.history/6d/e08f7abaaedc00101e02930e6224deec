@@ -1,0 +1,27 @@
+package com.finexcore.fcls.base.driver;
+
+import com.finexcore.fcls.base.data.model.ResponseDTO;
+
+public interface EventFrameworkService {
+    ResponseDTO initiateEvent(Object object);
+
+	ResponseDTO getEventData(Object object);
+
+	ResponseDTO checkEventEligibility(Object objCreateEvent);
+
+    ResponseDTO eventStepAction(Object object);
+
+	ResponseDTO getSubModuleData(Object objRequest);
+	
+	ResponseDTO getSubModuleData(Object objRequest);
+
+	ResponseDTO inquiryEventBasedOnObject(Object object);
+	
+	ResponseDTO abortEvent(Object objAbortEvent);
+	
+	ResponseDTO deleteEvent(Object objDeleteEvent);
+	
+	ResponseDTO cancelEligibility(Object objCancelEligibility);
+	
+	ResponseDTO cancelEvent(Object objCancelEvent);
+}

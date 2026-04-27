@@ -1,0 +1,99 @@
+{
+	"info": {
+		"_postman_id": "74f778c2-4c51-4944-b0b0-bc6079129f3e",
+		"name": "FCLS Fax Service",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "10445514"
+	},
+	"item": [
+		{
+			"name": "send fax",
+			"request": {
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "password",
+							"value": "benspassword",
+							"type": "string"
+						},
+						{
+							"key": "username",
+							"value": "ben",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"recipientName\": \"user123\",\r\n  \"recipientFaxNumber\": \"026112021\",\r\n  \"attachments\": [\r\n    \"attachment1.pdf\",\r\n    \"attachment2.docx\"\r\n  ]\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://nuvwlniqmsapp01.bankfab.com:8081/fcls/fax/send",
+					"protocol": "https",
+					"host": [
+						"fclsqa"
+					],
+					"port": "7081",
+					"path": [
+						"fcls",
+						"fax",
+						"send"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "fax test conn",
+			"request": {
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "password",
+							"value": "benspassword",
+							"type": "string"
+						},
+						{
+							"key": "username",
+							"value": "ben",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"userId\": \"ben\",\r\n  \"password\": \"benspassword\",\r\n  \"isUiUser\": \"Y\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:8081/user/login",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8081",
+					"path": [
+						"user",
+						"login"
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}

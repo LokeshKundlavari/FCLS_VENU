@@ -1,0 +1,84 @@
+@startuml notes_narratives_er
+!define TABLENAME_Color #FFAAAA
+!define PRIMARY_COLOR #FFFF00
+!define FOREIGN_COLOR #00FFFF
+
+entity "TLS_NOTES_AND_NARRATIVE" as NAN {
+    * **NAN_RID_NOTES_NARRATIVES** : VARCHAR(25) <<PK>>
+    --
+    * NAN_RID_EVENT : VARCHAR(25) <<FK>>
+    * NAN_RID_OWNER : VARCHAR(25) <<FK>>
+    * NAN_CDE_OWNER_TYPE : VARCHAR(5)
+    NAN_REF_NOTES_NARRATIVES : VARCHAR(256)
+    NAN_IND_PUBLIC : VARCHAR(1)
+    NAN_TXT_TITLE : VARCHAR(256)
+    NAN_NOT_NOTES : CLOB
+    NAN_NOT_NARRATIVES : CLOB
+    NAN_IND_ADD_TO_REMINDER : VARCHAR(1)
+    NAN_RID_REMINDER : VARCHAR(25)
+    NAN_CDE_PRIORITY : VARCHAR(5)
+    NAN_RID_REC_CREATE_USER : VARCHAR(25)
+    NAN_TSP_REC_CREATE_TIMESTAMP : DATETIME
+    NAN_RID_REC_UPDATE_USER : VARCHAR(25)
+    NAN_TSP_REC_UPDATE_TIMESTAMP : DATETIME
+}
+
+entity "TLS_NOTES_AND_NARRATIVES_HISTORY" as NNH {
+    * **NNH_RID_HISTORY** : VARCHAR(25) <<PK>>
+    --
+    * NNH_RID_NOTES_NARRATIVES : VARCHAR(25) <<FK>>
+    NNH_TXT_OLD_TITLE : VARCHAR(256)
+    NNH_TXT_NEW_TITLE : VARCHAR(256)
+    NNH_NOT_OLD_NOTES : CLOB
+    NNH_NOT_NEW_NOTES : CLOB
+    NNH_NOT_OLD_NARRATIVES : CLOB
+    NNH_NOT_NEW_NARRATIVES : CLOB
+    NNH_RID_REC_CREATE_USER : VARCHAR(25)
+    NNH_TSP_REC_CREATE_TIMESTAMP : DATETIME
+    NNH_RID_REC_UPDATE_USER : VARCHAR(25)
+    NNH_TSP_REC_UPDATE_TIMESTAMP : DATETIME
+}
+
+entity "EVENT" as EVENT {
+    * **RID_EVENT** : VARCHAR(25) <<PK>>
+    --
+    (Event details)
+}
+
+entity "OWNER" as OWNER {
+    * **RID_OWNER** : VARCHAR(25) <<PK>>
+    --
+    (Object details like Utilization)
+}
+
+entity "REMINDER" as REMINDER {
+    * **RID_REMINDER** : VARCHAR(25) <<PK>>
+    --
+    (Reminder details)
+}
+
+entity "USER" as USER {
+    * **RID_USER** : VARCHAR(25) <<PK>>
+    --
+    (User details)
+}
+
+' Relationships
+NAN ||--o{ NNH : "has history"
+NAN }o--|| EVENT : "references"
+NAN }o--|| OWNER : "references"
+NAN }o--|| REMINDER : "has"
+NAN }o--|| USER : "created by"
+NAN }o--|| USER : "updated by"
+
+note right of NAN
+  Stores notes and narratives 
+  for business objects and events
+end note
+
+note right of NNH
+  Maintains audit trail/history
+  of changes to notes and narratives
+end note
+
+@enduml

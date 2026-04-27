@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section name="Workbench">
+	<section name="MavenProjectImportWizardPage">
+		<list key="rootDirectory">
+			<item value="C:\code\FCLS-GES"/>
+			<item value="C:\code\FCLS-Utilization"/>
+			<item value="C:\code\FCLS-Base"/>
+			<item value="C:\code\FCLS-SuperPom"/>
+			<item value="C:\code\FCLS-CONFIG"/>
+			<item value="C:\code\FCLS-USC"/>
+			<item value="C:\code\FCLS-SEC"/>
+			<item value="C:\Users\Finex1164\OneDrive - FINEXCORE\Documents\FCLS\code\FCLS-Base"/>
+			<item value="C:\Users\Finex1164\OneDrive - FINEXCORE\Documents\FCLS\code\FCLS-SuperPom"/>
+		</list>
+		<list key="projectNameTemplate">
+			<item value="[artifactId]"/>
+			<item value="[artifactId]-TRUNK"/>
+			<item value="[artifactId]-[version]"/>
+			<item value="[groupId].[artifactId]"/>
+			<item value="[groupId].[artifactId]-[version]"/>
+			<item value="[name]"/>
+		</list>
+	</section>
+	<section name="org.eclipse.m2e.core.pom.overview">
+	</section>
+	<section name="org.eclipse.m2e.core.pom.dependencies">
+	</section>
+</section>

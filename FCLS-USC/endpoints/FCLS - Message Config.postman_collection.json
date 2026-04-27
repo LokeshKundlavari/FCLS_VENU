@@ -1,0 +1,250 @@
+{
+	"info": {
+		"_postman_id": "d09f7ce9-c8e9-4d4a-a5d7-9e1e24fea3ec",
+		"name": "FCLS - Message Config",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "10445514"
+	},
+	"item": [
+		{
+			"name": "msgConfig",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "https://fclsdev:5081/fcls/msgConfig",
+					"protocol": "https",
+					"host": [
+						"fclsdev"
+					],
+					"port": "5081",
+					"path": [
+						"fcls",
+						"msgConfig"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "msgConfig db",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "bearer"
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "https://fclsdev:5081/fcls/msgConfig/db",
+					"protocol": "https",
+					"host": [
+						"fclsdev"
+					],
+					"port": "5081",
+					"path": [
+						"fcls",
+						"msgConfig",
+						"db"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "msgConfig with ID",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n\t\"params\": [\r\n\t\t{\r\n\t\t\t\"id\": 0,\r\n\t\t\t\"param\": \"test param\"\r\n\t\t},\r\n\t\t{\r\n\t\t\t\"id\": 1,\r\n\t\t\t\"param\": \"param test 3\"\r\n\t\t},\r\n\t\t{\r\n\t\t\t\"id\": 2,\r\n\t\t\t\"param\": \"param test 3\"\r\n\t\t}\r\n\t]\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://fclsdev:5081/fcls/msgConfig/MSG002090",
+					"protocol": "https",
+					"host": [
+						"fclsdev"
+					],
+					"port": "5081",
+					"path": [
+						"fcls",
+						"msgConfig",
+						"MSG002090"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "msgConfig reload",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "bearer"
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "https://fclsdev:5081/fcls/msgConfig/reload",
+					"protocol": "https",
+					"host": [
+						"fclsdev"
+					],
+					"port": "5081",
+					"path": [
+						"fcls",
+						"msgConfig",
+						"reload"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "msgConfig add",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "bearer"
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"msgRidConfig\": {\r\n        \"configRid\": \"CH00000001\"\r\n    },\r\n    \"msgModule\": \"FCLS\",\r\n    \"msgCodeId\": \"MSG002091\",\r\n    \"msgType\": \"ERROR\",\r\n    \"msgDesc\": \"For USC Module: Incorrect data.\",\r\n    \"msgDisplay\": \"{{0}} is incorrect. Please check.\",\r\n    \"msgStatus\": \"Y\",\r\n    \"createUserId\": \"FCLS-ADMIN\",\r\n    \"updateUserId\": \"FCLS-ADMIN\",\r\n    \"createCountry\": \"AE\",\r\n    \"updateCountry\": \"AE\",\r\n    \"createLocation\": \"DU\",\r\n    \"updateLocation\": \"DU\",\r\n    \"createIp\": \"192.168.1.1\",\r\n    \"updateIp\": \"192.168.1.1\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://fclsdev:5081/fcls/msgConfig",
+					"protocol": "https",
+					"host": [
+						"fclsdev"
+					],
+					"port": "5081",
+					"path": [
+						"fcls",
+						"msgConfig"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "msgConfig update",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "bearer"
+				},
+				"method": "PATCH",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"msgRid\": \"J7NFDJ5[\",\r\n    \"msgRidConfig\": {\r\n        \"configRid\": \"CH00000001\"\r\n    },\r\n    \"msgModule\": \"ALS\",\r\n    \"msgCodeId\": \"MSG000003\",\r\n    \"msgType\": \"WARN\",\r\n    \"msgDesc\": \"To validate the Big Decimal field\",\r\n    \"msgDisplay\": \"Invalid data. [{{0}}] should be greater than 0.\",\r\n    \"msgStatus\": \"Y\",\r\n    \"createUserId\": \"USER1\",\r\n    \"updateUserId\": \"USER1\",\r\n    \"createCountry\": \"AE\",\r\n    \"updateCountry\": \"AE\",\r\n    \"createLocation\": \"DU\",\r\n    \"updateLocation\": \"DU\",\r\n    \"createIp\": \"192.168.1.1\",\r\n    \"updateIp\": \"192.168.1.1\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://fclsdev:5081/fcls/msgConfig",
+					"protocol": "https",
+					"host": [
+						"fclsdev"
+					],
+					"port": "5081",
+					"path": [
+						"fcls",
+						"msgConfig"
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}

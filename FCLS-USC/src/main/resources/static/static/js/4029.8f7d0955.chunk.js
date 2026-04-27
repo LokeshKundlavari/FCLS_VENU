@@ -1,0 +1,2 @@
+"use strict";(self.webpackChunkfcls=self.webpackChunkfcls||[]).push([[4029,5443],{65443:function(e,a,n){n.r(a);var c=n(72791),t=n(59411),l=n(80184),f=c.forwardRef((function(e,a){var n=e.key,c=e.columns,f=e.data,s=e.onSelect,u=e.enableCheckbox;return(0,l.jsx)(t.Z,{eventData:!1,columns:c,data:f,enableCheckbox:u,onSelect:s,ref:a},n)}));a.default=f}}]);
+//# sourceMappingURL=4029.8f7d0955.chunk.js.map

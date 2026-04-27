@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<typeInfoHistroy>
+    <typeInfo handle="=FCLS-Base/src\/main\/java=/optional=/true=/=/maven.pomderived=/true=/&lt;com.finexcore.fcls.base.data.entity{FilterCondition.java[FilterCondition" modifiers="1" timestamp="1764157261118"/>
+    <typeInfo handle="=FCLS-Base/src\/main\/java=/optional=/true=/=/maven.pomderived=/true=/&lt;com.finexcore.fcls.base.data.entity{EventReminder.java[EventReminder" modifiers="1" timestamp="1775565419230"/>
+    <typeInfo handle="=FCLS-Base/src\/main\/java=/optional=/true=/=/maven.pomderived=/true=/&lt;com.finexcore.fcls.base.service{ReminderCategoryService.java[ReminderCategoryService" modifiers="513" timestamp="1774930389726"/>
+    <typeInfo handle="=FCLS-Base/src\/main\/java=/optional=/true=/=/maven.pomderived=/true=/&lt;com.finexcore.fcls.base.service.impl{ReminderCategoryServiceImpl.java[ReminderCategoryServiceImpl" modifiers="1" timestamp="1774930389730"/>
+    <typeInfo handle="=FCLS-Base/src\/main\/java=/optional=/true=/=/maven.pomderived=/true=/&lt;com.finexcore.fcls.base.data.entity{ReminderCondition.java[ReminderCondition" modifiers="1" timestamp="1775565419299"/>
+    <typeInfo handle="=FCLS-Base/src\/main\/java=/optional=/true=/=/maven.pomderived=/true=/&lt;com.finexcore.fcls.base.utils{Constants.java[Constants" modifiers="1" timestamp="1776317594357"/>
+    <typeInfo handle="=FCLS-Base/src\/main\/java=/optional=/true=/=/maven.pomderived=/true=/&lt;com.finexcore.fcls.base.repository{FieldBySpecificationRepository.java[FieldBySpecificationRepository" modifiers="513" timestamp="1766130125290"/>
+    <typeInfo handle="=FCLS-Base/src\/main\/java=/optional=/true=/=/maven.pomderived=/true=/&lt;com.finexcore.fcls.base.data.entity{ProductPricingComponent.java[ProductPricingComponent" modifiers="1" timestamp="1776317594338"/>
+    <typeInfo handle="=FCLS-Base/src\/main\/java=/optional=/true=/=/maven.pomderived=/true=/&lt;com.finexcore.fcls.base.utils{CommonUtils.java[CommonUtils" modifiers="1" timestamp="1776317542276"/>
+    <typeInfo handle="=FCLS-Base/src\/main\/java=/optional=/true=/=/maven.pomderived=/true=/&lt;com.finexcore.fcls.base.repository{ProductPortfolioRepository.java[ProductPortfolioRepository" modifiers="513" timestamp="1776160398868"/>
+    <typeInfo handle="=FCLS-Base/src\/main\/java=/optional=/true=/=/maven.pomderived=/true=/&lt;com.finexcore.fcls.base.repository{ProductRateScheduleRepository.java[ProductRateScheduleRepository" modifiers="513" timestamp="1776317594351"/>
+</typeInfoHistroy>

@@ -1,0 +1,1155 @@
+{
+	"info": {
+		"_postman_id": "0340299c-7c7c-4d66-a8e9-e8875eba5f7a",
+		"name": "PMS Endpoints",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "10445514"
+	},
+	"item": [
+		{
+			"name": "Payment Interface",
+			"item": [
+				{
+					"name": "Get Payment Messages",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"userId\": \"CHARM\",\r\n    \"suppressWarnings\": \"Y\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://localhost:8082/pms/paymentMessages",
+							"protocol": "https",
+							"host": [
+								"localhost"
+							],
+							"port": "8082",
+							"path": [
+								"pms",
+								"paymentMessages"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "SERVER: Get Payment Messages Copy",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"userId\": \"Charm\",\r\n    \"suppressWarnings\": \"Y\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://10.11.24.237:8082/pms/paymentMessages",
+							"protocol": "https",
+							"host": [
+								"10",
+								"11",
+								"24",
+								"237"
+							],
+							"port": "8082",
+							"path": [
+								"pms",
+								"paymentMessages"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "getMtMx",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"userId\": \"Charm\",\r\n    \"suppressWarnings\": \"Y\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://localhost:8082/pms/paymentMessages",
+							"protocol": "https",
+							"host": [
+								"localhost"
+							],
+							"port": "8082",
+							"path": [
+								"pms",
+								"paymentMessages"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "SERVER: getMtMx",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"id\": \"001PMO0CT441NK00000011740\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://10.11.24.237:8082/pms/getMtMx",
+							"protocol": "https",
+							"host": [
+								"10",
+								"11",
+								"24",
+								"237"
+							],
+							"port": "8082",
+							"path": [
+								"pms",
+								"getMtMx"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "External APIs (LIQ)",
+			"item": [
+				{
+					"name": "Get Message Types",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://localhost:8082/pms/extr/liq/messageType",
+							"protocol": "https",
+							"host": [
+								"localhost"
+							],
+							"port": "8082",
+							"path": [
+								"pms",
+								"extr",
+								"liq",
+								"messageType"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Message Outputs",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://localhost:8082/pms/extr/liq/messageOutputs",
+							"protocol": "https",
+							"host": [
+								"localhost"
+							],
+							"port": "8082",
+							"path": [
+								"pms",
+								"extr",
+								"liq",
+								"messageOutputs"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Message Outputs Role",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://localhost:8082/pms/extr/liq/messageOutputsRole",
+							"protocol": "https",
+							"host": [
+								"localhost"
+							],
+							"port": "8082",
+							"path": [
+								"pms",
+								"extr",
+								"liq",
+								"messageOutputsRole"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Currency",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://localhost:8082/pms/extr/liq/currency",
+							"protocol": "https",
+							"host": [
+								"localhost"
+							],
+							"port": "8082",
+							"path": [
+								"pms",
+								"extr",
+								"liq",
+								"currency"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Branch",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://10.11.24.237:8082/pms/extr/liq/branch",
+							"protocol": "https",
+							"host": [
+								"10",
+								"11",
+								"24",
+								"237"
+							],
+							"port": "8082",
+							"path": [
+								"pms",
+								"extr",
+								"liq",
+								"branch"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "CONFIG - Payment Methods",
+			"item": [
+				{
+					"name": "Get Payment Methods",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "https://localhost:8082/pms/paymentMethod/getAll",
+							"protocol": "https",
+							"host": [
+								"localhost"
+							],
+							"port": "8082",
+							"path": [
+								"pms",
+								"paymentMethod",
+								"getAll"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Data Payment Method",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"userId\": \"Charm\",\r\n    \"suppressWarnings\": \"Y\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://localhost:8082/pms/paymentMethod/getData",
+							"protocol": "https",
+							"host": [
+								"localhost"
+							],
+							"port": "8082",
+							"path": [
+								"pms",
+								"paymentMethod",
+								"getData"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Payment Method",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"userId\": \"Charm\",\r\n    \"suppressWarnings\": \"Y\",\r\n    \"ridConfig\": \"CH00000011\",\r\n    \"code\": \"SARIE\",\r\n    \"name\": \"Sarie\",\r\n    \"desc\": \"For SARIE message type\",\r\n    \"isActive\": \"Y\",\r\n    \"createUserId\": \"ADMIN_CB\",\r\n    \"createCountry\": \"AE\",\r\n    \"createLocation\": \"DU\",\r\n    \"createIp\": \"192.168.1.1\",\r\n    \"updateUserId\": \"ADMIN_CB\",\r\n    \"updateCountry\": \"AE\",\r\n    \"updateLocation\": \"DU\",\r\n    \"updateIp\": \"192.168.1.1\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://localhost:8082/pms/paymentMethod/create",
+							"protocol": "https",
+							"host": [
+								"localhost"
+							],
+							"port": "8082",
+							"path": [
+								"pms",
+								"paymentMethod",
+								"create"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "CONFIG - Message Types",
+			"item": [
+				{
+					"name": "Get Msg Types",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://localhost:8082/pms/messageType/getAll",
+							"protocol": "https",
+							"host": [
+								"localhost"
+							],
+							"port": "8082",
+							"path": [
+								"pms",
+								"messageType",
+								"getAll"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Msg Types",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"userId\": \"Charm\",\r\n    \"suppressWarnings\": \"Y\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://localhost:8082/pms/messageType/getData",
+							"protocol": "https",
+							"host": [
+								"localhost"
+							],
+							"port": "8082",
+							"path": [
+								"pms",
+								"messageType",
+								"getData"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Msg Type",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"userId\": \"Charm\",\r\n    \"suppressWarnings\": \"Y\",\r\n    \"ridPaymentMethod\": \"001PAMCESZUHIT00000012780\",\r\n    \"msgType\": \"MT202\",\r\n    \"msgTypeCode\": \"SARIEMT202\",\r\n    \"name\": \"SARIE MT202\",\r\n    \"desc\": \"For all SARIE MT202 messages\",\r\n    \"format\": \"MT\",\r\n    \"branchCode\": \"200\",\r\n    \"currencyCode\": \"SAR\",\r\n    \"isActive\": \"Y\",\r\n    \"createUserId\": \"ADMIN_CB\",\r\n    \"createCountry\": \"AE\",\r\n    \"createLocation\": \"DU\",\r\n    \"createIp\": \"192.168.1.1\",\r\n    \"updateUserId\": \"ADMIN_CB\",\r\n    \"updateCountry\": \"AE\",\r\n    \"updateLocation\": \"DU\",\r\n    \"updateIp\": \"192.168.1.1\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://localhost:8082/pms/messageType/create",
+							"protocol": "https",
+							"host": [
+								"localhost"
+							],
+							"port": "8082",
+							"path": [
+								"pms",
+								"messageType",
+								"create"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Msg Type",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"userId\": \"Charm\",\r\n    \"suppressWarnings\": \"Y\",\r\n    \"ridMsgType\": \"001PMTBLK2P6J100000011980\",\r\n    \"ridPaymentMethod\": \"001PAMEZLC1JJB00000012200\",\r\n    \"msgType\": \"MT103\",\r\n    \"name\": \"SWIFTMT103\",\r\n    \"desc\": \"For all SWIFT MT103 message\",\r\n    \"format\": \"MT\",\r\n    \"branchCode\": \"400\",\r\n    \"currencyCode\": \"USD\",\r\n    \"isActive\": \"Y\",\r\n    \"updateUserId\": \"ADMIN_CB\",\r\n    \"updateCountry\": \"AE\",\r\n    \"updateLocation\": \"DU\",\r\n    \"updateIp\": \"192.168.1.1\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:8082/pms/messageType/create",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8082",
+							"path": [
+								"pms",
+								"messageType",
+								"create"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "CONFIG - Message Fields",
+			"item": [
+				{
+					"name": "Get Msg Fields",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:8082/pms/messageFields/getAll",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8082",
+							"path": [
+								"pms",
+								"messageFields",
+								"getAll"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Msg Fields",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"userId\": \"Charm\",\r\n    \"suppressWarnings\": \"Y\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://localhost:8082/pms/messageFields/getData",
+							"protocol": "https",
+							"host": [
+								"localhost"
+							],
+							"port": "8082",
+							"path": [
+								"pms",
+								"messageFields",
+								"getData"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Msg Fields",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"userId\": \"Charm\",\r\n    \"suppressWarnings\": \"Y\",\r\n    \"ridMsgTypes\": \"CH00000004\",\r\n    \"reference\": \"CH00000004\",\r\n    \"blockId\": \"CRE\",\r\n    \"name\": \"Create\",\r\n    \"desc\": \"Create step for user creation\",\r\n    \"fieldName\": \"CRE\",\r\n    \"fieldType\": \"CRE\",\r\n    \"fieldValue\": \"Create\",\r\n    \"fieldExecutableType\": \"CRE\",\r\n    \"subFieldExecutableName\": \"Create\",\r\n    \"isActive\": \"Y\",\r\n    \"createUserId\": \"USER\",\r\n    \"createTimeStamp\": \"2024-02-11T08:12:37.343Z\",\r\n    \"createCountry\": \"AE\",\r\n    \"createLocation\": \"DU\",\r\n    \"createIP\": \"192.168.1.1\",\r\n    \"updateUserId\": \"USER2\",\r\n    \"updateTimeStamp\": \"2024-02-11T08:12:37.343Z\",\r\n    \"updateCountry\": \"AE\",\r\n    \"updateLocation\": \"DU\",\r\n    \"updateIP\": \"192.168.1.1\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://localhost:8082/pms/messageType/create",
+							"protocol": "https",
+							"host": [
+								"localhost"
+							],
+							"port": "8082",
+							"path": [
+								"pms",
+								"messageType",
+								"create"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Msg Fields",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"userId\": \"Charm\",\r\n    \"suppressWarnings\": \"Y\",\r\n    \"ridMsgTypes\": \"CH00000004\",\r\n    \"reference\": \"CH00000004\",\r\n    \"blockId\": \"CRE\",\r\n    \"name\": \"Create\",\r\n    \"desc\": \"Create step for user creation\",\r\n    \"fieldName\": \"CRE\",\r\n    \"fieldType\": \"CRE\",\r\n    \"fieldValue\": \"Create\",\r\n    \"fieldExecutableType\": \"CRE\",\r\n    \"subFieldExecutableName\": \"Create\",\r\n    \"isActive\": \"Y\",\r\n    \"updateUserId\": \"USER2\",\r\n    \"updateTimeStamp\": \"2024-02-11T08:12:37.343Z\",\r\n    \"updateCountry\": \"AE\",\r\n    \"updateLocation\": \"DU\",\r\n    \"updateIP\": \"192.168.1.1\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://localhost:8082/pms/messageType/create",
+							"protocol": "https",
+							"host": [
+								"localhost"
+							],
+							"port": "8082",
+							"path": [
+								"pms",
+								"messageType",
+								"create"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "CONFIG - Message SubFields",
+			"item": [
+				{
+					"name": "Get Msg Sub Fields",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://localhost:8082/pms/messageSubFields/getAll",
+							"protocol": "https",
+							"host": [
+								"localhost"
+							],
+							"port": "8082",
+							"path": [
+								"pms",
+								"messageSubFields",
+								"getAll"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Msg Sub Fields",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"userId\": \"Charm\",\r\n    \"suppressWarnings\": \"Y\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://localhost:8082/pms/messageFields/getData",
+							"protocol": "https",
+							"host": [
+								"localhost"
+							],
+							"port": "8082",
+							"path": [
+								"pms",
+								"messageFields",
+								"getData"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Msg Sub Fields",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"userId\": \"Charm\",\r\n    \"suppressWarnings\": \"Y\",\r\n    \"ridMsgTypes\": \"CH00000004\",\r\n    \"reference\": \"CH00000004\",\r\n    \"name\": \"Create\",\r\n    \"desc\": \"Create step for user creation\",\r\n    \"subFieldType\": \"CRE\",\r\n    \"subFieldValue\": \"Create\",\r\n    \"subFieldExecutableType\": \"CRE\",\r\n    \"subFieldExecutableName\": \"Create\",\r\n    \"isActive\": \"Y\",\r\n    \"createUserId\": \"USER\",\r\n    \"createTimeStamp\": \"2024-02-11T08:19:23.142Z\",\r\n    \"createCountry\": \"AE\",\r\n    \"createLocation\": \"DU\",\r\n    \"createIP\": \"192.168.1.1\",\r\n    \"updateUserId\": \"USER2\",\r\n    \"updateTimeStamp\": \"2024-02-11T08:19:23.142Z\",\r\n    \"updateCountry\": \"AE\",\r\n    \"updateLocation\": \"DU\",\r\n    \"updateIP\": \"192.168.1.1\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://localhost:8082/pms/messageSubFields/create",
+							"protocol": "https",
+							"host": [
+								"localhost"
+							],
+							"port": "8082",
+							"path": [
+								"pms",
+								"messageSubFields",
+								"create"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Msg Sub Fields",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"userId\": \"Charm\",\r\n    \"suppressWarnings\": \"Y\",\r\n    \"name\": \"Create\",\r\n    \"desc\": \"Create step for user creation\",\r\n    \"subFieldType\": \"CRE\",\r\n    \"subFieldValue\": \"Create\",\r\n    \"subFieldExecutableType\": \"CRE\",\r\n    \"subFieldExecutableName\": \"Create\",\r\n    \"isActive\": \"Y\",\r\n    \"updateTimeStamp\": \"2024-02-11T08:19:23.142Z\",\r\n    \"updateCountry\": \"AE\",\r\n    \"updateLocation\": \"DU\",\r\n    \"updateIP\": \"192.168.1.1\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://localhost:8082/pms/messageSubFields/create",
+							"protocol": "https",
+							"host": [
+								"localhost"
+							],
+							"port": "8082",
+							"path": [
+								"pms",
+								"messageSubFields",
+								"create"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Payment Output",
+			"item": [
+				{
+					"name": "Get Payment Output",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "https://localhost:8082/pms/messageOutput/getAll",
+							"protocol": "https",
+							"host": [
+								"localhost"
+							],
+							"port": "8082",
+							"path": [
+								"pms",
+								"messageOutput",
+								"getAll"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Data Payment Output",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"userId\": \"Charm\",\r\n    \"suppressWarnings\": \"Y\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://localhost:8082/pms/messageOutput/getData",
+							"protocol": "https",
+							"host": [
+								"localhost"
+							],
+							"port": "8082",
+							"path": [
+								"pms",
+								"messageOutput",
+								"getData"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Payment Msg AckNack",
+			"item": [
+				{
+					"name": "Get All AckNack",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://localhost:8082/pms/messageSubFields/getAll",
+							"protocol": "https",
+							"host": [
+								"localhost"
+							],
+							"port": "8082",
+							"path": [
+								"pms",
+								"messageSubFields",
+								"getAll"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Data AckNack",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"userId\": \"charm\",\r\n    \"suppressWarnings\": \"Y\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://10.11.24.237:8082/pms/ackNack/getData",
+							"protocol": "https",
+							"host": [
+								"10",
+								"11",
+								"24",
+								"237"
+							],
+							"port": "8082",
+							"path": [
+								"pms",
+								"ackNack",
+								"getData"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Sample Ack Message",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"userId\": \"Charm\",\r\n    \"suppressWarnings\": \"Y\",\r\n    \"ridPaymentMethod\": \"001PMOI4T9Q4QR00000012310\",\r\n    \"msgAckNack\": \"{1:F01TESTARZZAXXX4594592738}{2:I103CEAATJ21XXXXU2003}{3:{121:d7b50b1b-65d6-4f66-abef-c7127b5fdf2e}{119:STP}}{4:\\n:20:0S0D0F0Z0T030L0W\\n:23B:SPAY\\n:32A:230602AED12001,00\\n:33B:AED12001,00\\n:50A:/AC24234234243242424324324242424243      \\n:51A:/GULFSARI    \\nGULF INTERNATIONAL BANK, RIYADH\\n:52A:/AC09023238237232837238382373737737      \\n            \\n:53A:/AE580920000040000000107                 \\nGULFAEAA    \\n:54A:/AC24242423424242424242423424234242      \\n            \\n:57A:/AC78931939139139139139139139131312      \\n            \\n:59A:/AC23424242423424234242342423424234      \\nCust Yash1\\n:70:/Details of the Charges\\n:71A:BEN\\n:72:Sender to CC\\n-}{5:{TNG:TNG}}\",\r\n    \"dateReceived\": \"2024-02-17\",\r\n    \"ackIndicator\": \"Y\",\r\n    \"createUserId\": \"ADMIN_CB\",\r\n    \"createCountry\": \"AE\",\r\n    \"createLocation\": \"DU\",\r\n    \"createIp\": \"192.168.1.1\",\r\n    \"updateUserId\": \"ADMIN_CB\",\r\n    \"updateCountry\": \"AE\",\r\n    \"updateLocation\": \"DU\",\r\n    \"updateIP\": \"192.168.1.1\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://localhost:8082/pms/ackNack/create",
+							"protocol": "https",
+							"host": [
+								"localhost"
+							],
+							"port": "8082",
+							"path": [
+								"pms",
+								"ackNack",
+								"create"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Sample Nack Message",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"userId\": \"Charm\",\r\n    \"suppressWarnings\": \"Y\",\r\n    \"ridPaymentMethod\": \"001PMOOJFM354200000011750\",\r\n    \"msgAckNack\": \"{1:F01GULFSARIXXXX4321111111}{2:I202GULFAEAAXXXXU2003}{3:{121:3f0bb0b3-49f8-451e-a714-d4b735c0d38f}}{4:\\n:20:0I0F0G00090W0F0V\\n:21:0I0F0G00090W070J\\n:32A:230603AED1500,00\\n:52A:/ORI3424242342424242423424234234242\\nBSAUBHBM\\n:53A:/AE580920000040000000107\\nGULFAEAA\\n:54A:/RC32424234242424232342424243242342\\nBSAUBHBM\\n:56A:/IB42423424243242423423423443242343\\nBFCCBHBMXXX\\n:57A:/AC32424242424234242423424234242424\\nCEAATJ21XXX\\n:58A:/ORI3424242342424242423424234234242\\nBSAUBHBM\\n:72:Senders to Resp\\n-}{5:{TNG:TNG}}\",\r\n    \"ackIndicator\": \"N\",\r\n    \"createUserId\": \"ADMIN_CB\",\r\n    \"createCountry\": \"AE\",\r\n    \"createLocation\": \"DU\",\r\n    \"createIp\": \"192.168.1.1\",\r\n    \"updateUserId\": \"ADMIN_CB\",\r\n    \"updateCountry\": \"AE\",\r\n    \"updateLocation\": \"DU\",\r\n    \"updateIP\": \"192.168.1.1\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://localhost:8082/pms/ackNack/create",
+							"protocol": "https",
+							"host": [
+								"localhost"
+							],
+							"port": "8082",
+							"path": [
+								"pms",
+								"ackNack",
+								"create"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "For testing",
+			"item": [
+				{
+					"name": "Local: Get Trigger Test",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "https://localhost:8082/pms/test/trigger",
+							"protocol": "https",
+							"host": [
+								"localhost"
+							],
+							"port": "8082",
+							"path": [
+								"pms",
+								"test",
+								"trigger"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Local: Generate RIDs",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "https://localhost:8082/pms/test/generateRid/001/CON/1",
+							"protocol": "https",
+							"host": [
+								"localhost"
+							],
+							"port": "8082",
+							"path": [
+								"pms",
+								"test",
+								"generateRid",
+								"001",
+								"CON",
+								"1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Local: Trigger scheduler",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "https://localhost:8082/pms/test/scheduler",
+							"protocol": "https",
+							"host": [
+								"localhost"
+							],
+							"port": "8082",
+							"path": [
+								"pms",
+								"test",
+								"scheduler"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "SERVER: Generate RIDs",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "https://10.11.24.237:8082/pms/test/generateRid/001/PMS/43",
+							"protocol": "https",
+							"host": [
+								"10",
+								"11",
+								"24",
+								"237"
+							],
+							"port": "8082",
+							"path": [
+								"pms",
+								"test",
+								"generateRid",
+								"001",
+								"PMS",
+								"43"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "SERVER: Trigger scheduler",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://10.11.24.237:8082/pms/test/scheduler",
+							"protocol": "http",
+							"host": [
+								"10",
+								"11",
+								"24",
+								"237"
+							],
+							"port": "8082",
+							"path": [
+								"pms",
+								"test",
+								"scheduler"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "SWIFT test",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "https://localhost:8082/pms/test/scheduler",
+							"protocol": "https",
+							"host": [
+								"localhost"
+							],
+							"port": "8082",
+							"path": [
+								"pms",
+								"test",
+								"scheduler"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "UAEFT test",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8072/uaeft/test",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8072",
+							"path": [
+								"uaeft",
+								"test"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "SARIE test",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8073/sarie/test",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8073",
+							"path": [
+								"sarie",
+								"test"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}

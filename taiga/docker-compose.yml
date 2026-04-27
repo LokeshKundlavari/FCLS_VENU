@@ -1,0 +1,28 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: redmine-postgres
+    environment:
+      POSTGRES_DB: redmine
+      POSTGRES_USER: redmine
+      POSTGRES_PASSWORD: redmine_pass_change_me
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  redmine:
+    image: redmine:5.1
+    container_name: redmine
+    depends_on:
+      - postgres
+    ports:
+      - "3000:3000"
+    environment:
+      REDMINE_DB_POSTGRES: postgres
+      REDMINE_DB_DATABASE: redmine
+      REDMINE_DB_USERNAME: redmine
+      REDMINE_DB_PASSWORD: redmine_pass_change_me
+      REDMINE_SECRET_KEY_BASE: change_me_long_random_string
+    volumes:
+      - ./data/redmine:/usr/src/redmine/files
+    restart: unless-stopped

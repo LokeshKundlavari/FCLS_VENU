@@ -1,0 +1,516 @@
+//************************************************************************************//
+//                                                                                    //
+//		Program/Class/Routine Name      : JwtAuthenticationFilter		              //
+//		Company                         : FINEXCORE Software Solutions                //
+//		Written by                      : G Kishore Kumar                          	  //
+//		Written on                      : 18Dec2023                                   //
+//      Code Review by                  : Charm Bautista                 		      //
+//      Code Review on                  : (Review on date)                            //
+//		Description                     : JwtAuthenticationFilter					  //
+//                                                                                    //
+//************************************************************************************//
+package com.finexcore.fcls.base.filter;
+
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.security.PublicKey;
+import java.security.cert.CertificateFactory;
+import java.security.cert.X509Certificate;
+import java.security.interfaces.RSAPublicKey;
+import java.util.Base64;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+import org.slf4j.MDC;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
+import org.springframework.web.util.ContentCachingRequestWrapper;
+import org.springframework.web.util.WebUtils;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.finexcore.fcls.base.config.AppConfig;
+import com.finexcore.fcls.base.config.AuditCache;
+import com.finexcore.fcls.base.config.PermissionEvaluator;
+import com.finexcore.fcls.base.config.PropertiesConfig;
+import com.finexcore.fcls.base.data.model.CustomException;
+import com.finexcore.fcls.base.data.model.MsgConfigResponse;
+import com.finexcore.fcls.base.data.model.SessionDTO;
+import com.finexcore.fcls.base.data.model.StatusRespError;
+import com.finexcore.fcls.base.data.model.UserInfo;
+import com.finexcore.fcls.base.data.type.InternalMsgRespEnum;
+import com.finexcore.fcls.base.repository.UsersRepository;
+import com.finexcore.fcls.base.service.MessageService;
+import com.finexcore.fcls.base.service.SessionService;
+import com.finexcore.fcls.base.utils.BaseMsgID;
+import com.finexcore.fcls.base.utils.CommonUtils;
+import com.finexcore.fcls.base.utils.Constants;
+import com.finexcore.fcls.base.utils.UserContextHolder;
+import com.nimbusds.jose.crypto.RSASSAVerifier;
+import com.nimbusds.jose.jwk.RSAKey;
+import com.nimbusds.jwt.JWTClaimsSet;
+import com.nimbusds.jwt.SignedJWT;
+
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
+import lombok.SneakyThrows;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@Component
+@RequiredArgsConstructor
+@Order(0)
+public class JwtAuthenticationFilter extends OncePerRequestFilter {
+
+	private final UsersRepository usersRepository;
+	private final PropertiesConfig prop;
+	private final SessionService sessionService;
+	private final MessageService msgService;
+	private final CommonUtils commonUtils;
+	private final AuditCache auditCache;
+	private final PermissionEvaluator permissionEvaluator;
+	private final PropertiesConfig propertiesConfig;
+	
+//	@Value("${api.security.authorization.enabled:false}")
+//	private boolean securityEnabled;
+	
+	
+	
+
+	private final ObjectMapper objectMapper = new ObjectMapper();
+
+	@SneakyThrows
+	@Override
+
+	protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+
+			throws ServletException, IOException {
+
+//        Boolean jwtStatus;
+		try {
+			String requestUri = request.getRequestURI();
+			if (requestUri.equals("/fcls/user/login") || requestUri.startsWith("/fcls/swagger-ui")
+					|| requestUri.startsWith("/fcls/v3/api-docs") || requestUri.startsWith("/fcls/swagger-resources")
+					|| requestUri.startsWith("/fcls/webjars") 
+					|| requestUri.startsWith("/fcls/labelDictionary")
+					|| requestUri.startsWith("/fcls/ws") || requestUri.startsWith("/fcls/applicationVersion")
+					|| requestUri.startsWith("/fcls/utils") || requestUri.endsWith("/fcls/")
+					|| requestUri.startsWith("/fcls/static/") || requestUri.startsWith("/fcls/functionAccess/mockLogin")
+					|| requestUri.contains("/fcls/message/getAllMessages")
+					|| request.getMethod().equalsIgnoreCase("OPTIONS") || requestUri.equals("/fcls/user/callback")
+					||requestUri.equals("/fcls/applicationParameters/loadApplicationParameters")
+                    ||requestUri.equals("/fcls/fcls/api/FCLS-MailNotification")
+                    ||requestUri.equals("/fcls/sms/processWebhook")
+                    ||requestUri.equals("/fcls/user/ssoLogin")
+                    ||requestUri.equals("/fcls/pdf/downloadNoticeAttachments")
+                    ||requestUri.equals("/fcls/whatsApp/processWebhook")
+
+                    || requestUri.startsWith("/fcls/email")
+//                    || requestUri.contains("/fcls/")
+
+			) {
+				filterChain.doFilter(request, response);
+				return;
+			}
+
+			response.setHeader("Access-control-allow-origin", request.getHeader("Origin"));
+			response.setHeader("Access-Control-Allow-Credentials", "true");
+			
+			Cookie cookie =null;
+			String juserId=null;
+			if(commonUtils.checkIfSSOEnabled()) {
+				cookie = WebUtils.getCookie(request, Constants.ACCESS_TOKEN);
+				
+				if (cookie == null) {
+					log.info("Cookie is null : "+cookie);
+					response.getWriter().write(errorResponse(response, request, "Unauthorized"));
+					return;
+				}
+				
+				boolean jwtStatus = validateSSOToken(cookie.getValue());
+				if (!jwtStatus) {
+					response.getWriter().write(errorResponse(response, request, "Unauthorized"));
+					return;
+				}
+				
+				juserId = getUserIDFromSSOToken(cookie.getValue()).toUpperCase();	
+				
+				this.addAccessRights(juserId);
+				
+			} else {
+
+				cookie = WebUtils.getCookie(request, Constants.ACCESS_TOKEN);
+				if (cookie == null) {
+					response.getWriter().write(errorResponse(response, request, "Unauthorized"));
+					return;
+				}
+
+				boolean jwtStatus = validateToken(cookie.getValue());
+				if (!jwtStatus) {
+					
+					response.getWriter().write(errorResponse(response, request, "Unauthorized"));
+					return;
+				}
+				juserId = getUserIDFromToken(cookie.getValue());
+				
+				this.addAccessRights(juserId);
+			}
+				
+				// Session validation
+				Cookie sessionCookie = WebUtils.getCookie(request, Constants.SESSION_ID);
+				if (sessionCookie == null) {
+					response.getWriter().write(errorResponse(response, request, "Unauthorized. No Session"));
+					return;
+				}
+				MDC.put(Constants.USER_ID, juserId);
+				String sessionId = sessionCookie.getValue();
+				Optional<SessionDTO> optSession = sessionService.validateSession(sessionId);
+				if (optSession.isEmpty()) {
+					response.getWriter().write(errorResponse(response, request, "Invalid Session"));
+					return;
+				}
+				SessionDTO sessionDTO = optSession.get();
+				if ("ONHOLD".equals(sessionDTO.sessionEndType())) {
+					response.getWriter().write(errorResponse(response, request, "Session is ON HOLD"));
+					return;
+				}				
+				// check if we already have JSON for this session
+				boolean boolHasAuditJson = auditCache.contains(sessionId);
+				if (boolHasAuditJson) {
+				    log.debug("Audit JSON already cached for session {}", sessionId);
+				} else {
+				    // no entry yet: look for IP in header
+				    String strClientIp = request.getHeader(Constants.X_FORWARDED_FOR);
+				    if (CommonUtils.checkIfEmpty(strClientIp)) {
+				        MsgConfigResponse msg =
+				                msgService.getMsgDisplayWithOutParam(BaseMsgID.PFM_PFM_MSG070000);
+				        throw new CustomException(
+				                msg.getMsgType(),
+				                InternalMsgRespEnum.ERRORNORES.getDesc(),
+				                BaseMsgID.PFM_PFM_MSG070000,
+				                "Missing client IP. Please include your public IP in the 'X-Forwarded-For' header "
+				              + "(check https://checkip.amazonaws.com/)."
+				        );
+				    }
+				    if (strClientIp.contains(",")) {
+				    	strClientIp = strClientIp.split(",")[0].trim();
+				    }
+
+				    request.setAttribute(Constants.CLIENT_IP, strClientIp);
+				}
+				
+				String userId = AppConfig.convertUserRidToUserId(sessionDTO.userRid());
+				UserContextHolder.getInstance().setContext(new UserInfo(sessionDTO.userRid(), userId, sessionId));
+				extendCookie(response, Constants.ACCESS_TOKEN, cookie.getValue(), sessionDTO.sessionTimeoutMins() * 60);
+				extendCookie(response, Constants.SESSION_ID, sessionId, sessionDTO.sessionTimeoutMins() * 60);
+				
+				MDC.put(Constants.ACCESS_TOKEN, cookie.getValue());
+				MDC.put(Constants.SESSION_ID, sessionId);
+			
+				request.setAttribute(Constants.REQ_USER_ID, juserId);
+				filterChain.doFilter(request, response);
+			
+
+			
+
+//		Cookie[] cookies = request.getCookies();
+//		String jwt = null;
+//		if (cookies != null) {
+//			for (Cookie cookie : cookies) {
+//				if (cookie.getName().equals(Constants.ACCESS_TOKEN)) {
+//					jwt = cookie.getValue();
+//					MDC.put(Constants.ACCESS_TOKEN, cookie.getValue());
+//				}
+//			}
+//		}
+//		if (StringUtils.isEmpty(jwt)) {
+//			response.getWriter().write(errorResponse(response, "Unauthorized"));
+//			return;
+//		} else {
+//			try {
+//				jwtStatus = validateToken(jwt);
+//				if (jwtStatus == false) {
+//					response.getWriter().write(errorResponse(response, "Unauthorized"));
+//					return;
+//				} else {
+//					String juserId = getUserIDFromToken(jwt);
+//					if (StringUtils.isEmpty(juserId)) {
+//						response.getWriter().write(errorResponse(response, "Bad Request"));
+//						return;
+//					} else {
+//						Boolean userStatus = isUserOnline(juserId, response);
+//						if (userStatus) {
+//							request.setAttribute(Constants.REQ_USER_ID, extractUserId(jwt));
+//							filterChain.doFilter(request, response);
+//						} else {
+//							response.getWriter().write(errorResponse(response, "Access Forbidden"));
+//							return;
+//						}
+//					}
+//				}
+//			} catch (Exception e) {
+//				log.info("Method Execution Error");
+//				return;
+//			}
+//		}
+		}catch (CustomException ex) {
+			response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+		    response.setContentType("application/json");
+		 // Build the error body using your fields
+		    StatusRespError errorBuild = StatusRespError.builder()
+		        .msgType(ex.getMessageType())
+		        .msgCodeId(ex.getMessageId())
+		        .msgDisplay(ex.getMessageDisplay())
+		        .build();
+
+		    String jsonResponse = new ObjectMapper()
+		        .writeValueAsString(CommonUtils.failResponse(InternalMsgRespEnum.FAILVAL, errorBuild));
+
+		    response.getWriter().write(jsonResponse);
+		    return;
+		}
+		catch (Exception e) {
+			log.error("Error in session|token|cookie validate", e);
+			response.getWriter().write(errorResponse(response, request, Constants.SESSION_TIME_OUT));
+			return;
+		}
+	}
+
+	private void extendCookie(HttpServletResponse response, String name, String value, int maxAge) {
+		Cookie cookie = new Cookie(name, value);
+		cookie.setHttpOnly(true);
+		// Prevent JavaScript access
+
+		cookie.setSecure(true);
+		// https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies#restrict_access_to_cookies
+		// -> Use 'true' in production with HTTPS
+		cookie.setAttribute("SameSite", "None");
+
+		cookie.setPath("/");
+		// Set the cookie path
+		cookie.setMaxAge(maxAge); // convert to seconds
+		// 1 hour expiration
+		response.addCookie(cookie);
+	}
+
+	public boolean validateToken(String token) throws Exception {
+		SignedJWT signedJWT = SignedJWT.parse(token);
+		PublicKey publicKey = getPublicKeyFromCertificate();
+		RSAPublicKey rsaPublicKey = (RSAPublicKey) publicKey;
+		RSAKey rsaKey = new RSAKey.Builder(rsaPublicKey).build();
+		RSASSAVerifier verifier = new RSASSAVerifier(rsaKey);
+		if (!signedJWT.verify(verifier)) {
+			return false;
+		}
+		JWTClaimsSet claims = signedJWT.getJWTClaimsSet();
+		return isTokenExpired(claims);
+	}
+
+	
+	public boolean validateSSOToken(String token) throws Exception {
+		
+		SignedJWT signedJWT = SignedJWT.parse(token);
+		
+		PublicKey publicKey = getPublicKeyFromCertificateForSSO();
+		if(CommonUtils.isNull(publicKey)) {
+			return false;
+		}
+		RSAPublicKey rsaPublicKey = (RSAPublicKey) publicKey;
+		RSAKey rsaKey = new RSAKey.Builder(rsaPublicKey).build();
+		RSASSAVerifier verifier = new RSASSAVerifier(rsaKey);
+		if (!signedJWT.verify(verifier)) {	
+			return false;
+		}
+		return isValidSSOToken(token);
+	}
+	
+	
+	/**
+	 * Validates an SSO token by calling the IDP's token introspection endpoint
+	 * (checks the token is valid or not from IDP).
+	 *
+	 * @param strToken The access token to validate.
+	 * @return {@code true} if the token is active; {@code false} otherwise.
+	 */
+	private boolean isValidSSOToken(String strToken) {
+	    String introspectUrl = String.format("%s/realms/%s/protocol/openid-connect/token/introspect",
+	        prop.getFclsidp().get(Constants.LOWER_URL),
+	        prop.getFclsidp().get(Constants.REALM));
+	    
+	    Map<String,String> mapHeaders=Map.of(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_FORM_URLENCODED_VALUE);
+	    Map<String, String> formParams = Map.of(
+	        Constants.CLIENT_ID, prop.getFclsidp().get(Constants.CLIENT_ID),
+	        Constants.CLIENT_SECRET, prop.getFclsidp().get(Constants.CLIENT_SECRET),
+	        Constants.SMALL_TOKEN, strToken
+	    );
+
+	    Map<String, Object> response = CommonUtils.sendHTTPClientRequest(introspectUrl, HttpMethod.POST.toString(), mapHeaders, formParams, null);
+	    Map<String, Object> body = CommonUtils.getMap(response.get(Constants.RESPONSE));
+
+	    boolean isActive = Boolean.TRUE.equals(body.get("active"));
+	    log.debug("Token introspection result: active={}", isActive);
+	    if(Boolean.FALSE.equals(isActive)) {
+	    	log.debug("HTTP request to [{}] url.Response from IDP: [{}]", introspectUrl, response);
+	    }
+	    return isActive;
+	}
+
+
+
+	public String extractUserId(String token) throws Exception {
+		SignedJWT signedJWT = SignedJWT.parse(token);
+		JWTClaimsSet claims = signedJWT.getJWTClaimsSet();
+		return claims.getSubject();
+	}
+
+	private boolean isTokenExpired(JWTClaimsSet claims) {
+		Date expirationTime = claims.getExpirationTime();
+		Calendar calendar = Calendar.getInstance();
+		calendar.add(Calendar.HOUR, 24);
+		Date twentyFourHoursLater = calendar.getTime();
+		return expirationTime.before(twentyFourHoursLater);
+	}
+
+	private PublicKey getPublicKeyFromCertificate() throws Exception {
+		CertificateFactory certFactory = CertificateFactory.getInstance("X.509");
+
+		String ckey = prop.getJwt().get("certificatePath");
+		File certFile = new File(ckey);
+
+		X509Certificate certificate = (X509Certificate) certFactory
+				.generateCertificate(Files.newInputStream(certFile.toPath()));
+		return certificate.getPublicKey();
+	}
+	
+	private PublicKey getPublicKeyFromCertificateForSSO() throws Exception {	
+
+		String ckey = getJWKSkeyFromIdp();
+		
+		if(CommonUtils.isNull(ckey)) {
+			return null;
+		}
+				
+		  byte[] decoded = Base64.getDecoder().decode(ckey);
+
+	        CertificateFactory certFactory = CertificateFactory.getInstance("X.509");
+	        X509Certificate certificate = (X509Certificate) certFactory
+	                .generateCertificate(new ByteArrayInputStream(decoded));
+	        
+	        return certificate.getPublicKey();
+	}
+
+	@SuppressWarnings("unchecked")
+	private String getJWKSkeyFromIdp() {
+	    // Construct the JWKS endpoint URL using IDP configuration
+	    String jwksUrl = String.format("%s/realms/%s/protocol/openid-connect/certs",
+	        prop.getFclsidp().get(Constants.LOWER_URL),
+	        prop.getFclsidp().get(Constants.REALM));
+
+	    log.info("Fetching JWKS from URL: {}", jwksUrl);
+
+	    // Send HTTP GET request to JWKS endpoint
+	    Map<String, Object> response = CommonUtils.sendHTTPClientRequest(jwksUrl, HttpMethod.GET.toString(), null, null, null);
+	    Map<String, Object> body = CommonUtils.getMap(response.get(Constants.RESPONSE));
+
+	    // Extract and return the first x5c certificate from the key with "use": "sig"
+	    String certificate = Optional.ofNullable((List<Map<String, Object>>) body.get("keys"))
+	        .flatMap(list -> list.stream()
+	            .filter(key -> "sig".equals(key.get("use")))
+	            .map(key -> (List<String>) key.get("x5c"))
+	            .filter(x5c -> x5c != null && !x5c.isEmpty())
+	            .map(x5c -> x5c.get(0))
+	            .findFirst()
+	        )
+	        .orElse(null);
+
+	    if (certificate == null) {
+			log.debug("HTTP request to [{}] url.Response from IDP: [{}]", jwksUrl, response);
+	    } 
+
+	    return certificate;
+	}
+
+
+	public String getUserIDFromToken(String token) throws Exception {
+		SignedJWT signedJWT = SignedJWT.parse(token);
+		return signedJWT.getJWTClaimsSet().getSubject();
+	}
+	
+	public String getUserIDFromSSOToken(String token) throws Exception {
+		SignedJWT signedJWT = SignedJWT.parse(token);
+		return signedJWT.getJWTClaimsSet().getStringClaim(Constants.SSO_USERNAME);
+	}
+
+	public boolean isUserOnline(String userId, HttpServletResponse response, HttpServletRequest request)
+			throws IOException {
+		try {
+			String uiUser = usersRepository.findUserIndicatorByUserId(userId);
+			if (uiUser != null && "Y".equals(uiUser)) {
+				return true;
+			}
+			return false;
+		}
+		catch (Exception e) {
+			response.getWriter().write(errorResponse(response, request, "Unauthorized"));
+		}
+		return false;
+	}
+
+	public String errorResponse(HttpServletResponse response, HttpServletRequest request, String msg) {
+		MsgConfigResponse objMsgResp = null;
+		StatusRespError errorBuild = null;
+		if (msg.equals(Constants.SESSION_TIME_OUT)) {
+			errorBuild = StatusRespError.builder().msgType("ERROR").msgCodeId("MSG010074").msgDisplay(msg).build();
+		} else {
+			objMsgResp = msgService.getMessageByIdSingleParam(BaseMsgID.SEC_GEN_MSG010073, msg);
+			errorBuild = StatusRespError.builder().msgType(objMsgResp.getMsgType()).msgCodeId(objMsgResp.getId())
+					.msgDisplay(objMsgResp.getDesc()).build();
+		}
+		log.error("Error occurred : {}", errorBuild);
+		response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+		response.setContentType("application/json");
+		response.setHeader("Access-control-allow-origin", request.getHeader("Origin"));
+		response.setHeader("Access-Control-Allow-Credentials", "true");
+		String jsonResponse = null;
+		try {
+			jsonResponse = objectMapper
+					.writeValueAsString(CommonUtils.failResponse(InternalMsgRespEnum.FAILNOACCESS, errorBuild));
+		} catch (JsonProcessingException e) {
+			log.info("Sending Error Resopnse Exception");
+		}
+		return jsonResponse;
+	}
+	
+	private void addAccessRights(String strUserId) {
+		if (propertiesConfig.getSecurity().get(Constants.SEC_AUTH_ENABLE)) {
+			List<String> lstFunctionCodes = permissionEvaluator.getAccessRightsFromUserId(strUserId);
+
+			List<GrantedAuthority> authorities = lstFunctionCodes.stream().map(SimpleGrantedAuthority::new) // No
+																											// "ROLE_"prefix
+					.collect(Collectors.toList());
+			Authentication authentication = new UsernamePasswordAuthenticationToken(strUserId, null, authorities);
+			SecurityContextHolder.getContext().setAuthentication(authentication);
+		}
+	}
+
+}

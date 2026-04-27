@@ -1,0 +1,579 @@
+{
+	"info": {
+		"_postman_id": "1f2484e6-74dd-4a14-b902-54dab2d56f49",
+		"name": "FCLS Utilities",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "10445514"
+	},
+	"item": [
+		{
+			"name": "Get Countries",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://localhost:8081/fcls/utils/getCountries",
+					"protocol": "https",
+					"host": [
+						"localhost"
+					],
+					"port": "8081",
+					"path": [
+						"fcls",
+						"utils",
+						"getCountries"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get Data Groups",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"userId\": \"PSG1023\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://localhost:8081/fcls/module/dataGroups",
+					"protocol": "https",
+					"host": [
+						"localhost"
+					],
+					"port": "8081",
+					"path": [
+						"fcls",
+						"module",
+						"dataGroups"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "OLD - Get Data Groups",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"userId\": \"PSG1023\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://localhost:8081/fcls/module/dataGroups",
+					"protocol": "https",
+					"host": [
+						"localhost"
+					],
+					"port": "8081",
+					"path": [
+						"fcls",
+						"module",
+						"dataGroups"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get LIQ",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://localhost:8081/fcls/utils/getCountries",
+					"protocol": "https",
+					"host": [
+						"localhost"
+					],
+					"port": "8081",
+					"path": [
+						"fcls",
+						"utils",
+						"getCountries"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "API Version",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://localhost:8081/fcls/version/apiVersion",
+					"protocol": "https",
+					"host": [
+						"localhost"
+					],
+					"port": "8081",
+					"path": [
+						"fcls",
+						"version",
+						"apiVersion"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get LDAP Users",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"ldapUrl\": \"ldap://FINEXCORE.COM:389\",\r\n    \"securityAuth\": \"simple\", //if with SSL strong or EXTERNAL, else use simple\r\n    \"username\": \"FINEXCORE\\\\ldapadmin\",\r\n    \"pass\": \"FSS@1984\",\r\n    \"baseDN\": \"CN=Users,DC=FINEXCORE,DC=com\",\r\n    \"objectClass\": \"user\",\r\n    \"ssl\": \"N\",\r\n    \"searchValue\": \"Finex1070\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://10.11.24.237:8081/fcls/utils/getLdapUsers",
+					"protocol": "https",
+					"host": [
+						"10",
+						"11",
+						"24",
+						"237"
+					],
+					"port": "8081",
+					"path": [
+						"fcls",
+						"utils",
+						"getLdapUsers"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Reset Password",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n\"suppressWarnings\": \"Y\",\r\n  \"userId\": \"CHARM\",\r\n  \"content\": \r\n    {\r\n\t  \"userId\": \"WORKFLOW\",\r\n\t  \"newPassword\": \"Test@123\",\r\n\t  \"updateUserId\": \"CHARM\",\r\n\t  \"updateCountry\": \"AE\",\r\n\t  \"updateLocation\": \"DXB\",\r\n\t  \"updateIP\": \"1.1.1.1\"\r\n\t}\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://10.11.24.237:8081/fcls/user/resetPassword",
+					"protocol": "https",
+					"host": [
+						"10",
+						"11",
+						"24",
+						"237"
+					],
+					"port": "8081",
+					"path": [
+						"fcls",
+						"user",
+						"resetPassword"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get Location",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://localhost:8081/fcls/utils/getLocation",
+					"protocol": "https",
+					"host": [
+						"localhost"
+					],
+					"port": "8081",
+					"path": [
+						"fcls",
+						"utils",
+						"getLocation"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Multiple Session session",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://localhost:8081/fcls/utils/getLocation",
+					"protocol": "https",
+					"host": [
+						"localhost"
+					],
+					"port": "8081",
+					"path": [
+						"fcls",
+						"utils",
+						"getLocation"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Release session",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://10.11.24.237:8081/fcls/session/release/PSG1023",
+					"protocol": "https",
+					"host": [
+						"10",
+						"11",
+						"24",
+						"237"
+					],
+					"port": "8081",
+					"path": [
+						"fcls",
+						"session",
+						"release",
+						"PSG1023"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Test FAX test",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:9000/fcls/fax/test2",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "9000",
+					"path": [
+						"fcls",
+						"fax",
+						"test2"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Test FAX send test",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"senderName\": \"FCLS Fax Service\",\r\n    \"senderCompany\": \"Finexcore\",\r\n    \"recipientNumber\": \"026112021\",\r\n    \"recipientName\": \"FAB FCLS\",\r\n    \"recipientEmail\": \"fab@email.com\",\r\n    \"printerName\": \"FABRightFax\",\r\n    \"bodyText\": \"test body\",\r\n    \"coverText\": \"test cover test\",\r\n    \"attachments\":\r\n    []\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:9000/fcls/fax/send",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "9000",
+					"path": [
+						"fcls",
+						"fax",
+						"send"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Test FAX",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "file",
+							"value": "C:\\Users\\FINEX1074\\Downloads\\test-fax.pdf",
+							"type": "text"
+						},
+						{
+							"key": "to",
+							"value": "1234567890",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "http://localhost:9000/fcls/fax/send",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "9000",
+					"path": [
+						"fcls",
+						"fax",
+						"send"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Test FAX file",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "file",
+							"type": "file",
+							"src": "/C:/Users/FINEX1074/Downloads/test-fax.pdf"
+						},
+						{
+							"key": "to",
+							"value": "1234567890",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "http://localhost:9000/fcls/fax/send/file",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "9000",
+					"path": [
+						"fcls",
+						"fax",
+						"send",
+						"file"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Pre-Advice Forward Notice",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"userId\": \"PSG1023\",\r\n  \"suppressWarnings\": \"Y\",\r\n  \"eventHeaderRid\": \"001EVH9OL6RDUZ00000012510\",\r\n  \"toEmails\":\"charm.bautista@finexcore.com,kishorekumar.g@finexcore.com\",\r\n  \"createUserId\": \"PSG1023\",\r\n  \"createCountry\": \"US\",\r\n  \"createLocation\": \"NYC\",\r\n  \"createIP\": \"192.168.1.1\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://localhost:8081/fcls/noticeHeader/forwardNotice",
+					"protocol": "https",
+					"host": [
+						"localhost"
+					],
+					"port": "8081",
+					"path": [
+						"fcls",
+						"noticeHeader",
+						"forwardNotice"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Pre-Advice Notice Dispatcher",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"userId\": \"PSG1023\",\r\n    \"suppressWarnings\": \"Y\",\r\n    \"eventHeaderRid\": \"001EVEYORCIPRH00000012810\",\r\n    \"createUserId\": \"PSG1023\",\r\n    \"createCountry\": \"US\",\r\n    \"createLocation\": \"NYC\",\r\n    \"createIP\": \"192.168.1.1\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://localhost:8081/fcls/noticeHeader/noticeDispatcher",
+					"protocol": "https",
+					"host": [
+						"localhost"
+					],
+					"port": "8081",
+					"path": [
+						"fcls",
+						"noticeHeader",
+						"noticeDispatcher"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Scripted Notice Dispatcher",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"userId\": \"PSG1023\",\r\n    \"suppressWarnings\": \"Y\",\r\n    \"eventHeaderRid\": \"001EVEYORCIPRH00000012810\",\r\n    \"createUserId\": \"PSG1023\",\r\n    \"createCountry\": \"US\",\r\n    \"createLocation\": \"NYC\",\r\n    \"createIP\": \"192.168.1.1\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://localhost:8081/fcls/scriptedNotice/noticeDispatcher",
+					"protocol": "https",
+					"host": [
+						"localhost"
+					],
+					"port": "8081",
+					"path": [
+						"fcls",
+						"scriptedNotice",
+						"noticeDispatcher"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Scripted Notice Forward notices",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"userId\": \"PSG1023\",\r\n  \"suppressWarnings\": \"Y\",\r\n  \"eventHeaderRid\": \"001EVH9OL6RDUZ00000012510\",\r\n  \"toEmails\":\"charm.bautista@finexcore.com,kishorekumar.g@finexcore.com\",\r\n  \"createUserId\": \"PSG1023\",\r\n  \"createCountry\": \"US\",\r\n  \"createLocation\": \"NYC\",\r\n  \"createIP\": \"192.168.1.1\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://localhost:8081/fcls/scriptedNotice/forwardNotices",
+					"protocol": "https",
+					"host": [
+						"localhost"
+					],
+					"port": "8081",
+					"path": [
+						"fcls",
+						"scriptedNotice",
+						"forwardNotices"
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}

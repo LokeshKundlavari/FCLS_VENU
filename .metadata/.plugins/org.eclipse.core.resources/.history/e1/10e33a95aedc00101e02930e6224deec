@@ -1,0 +1,104 @@
+package com.finexcore.fcls.base.driver;
+
+import com.finexcore.fcls.base.data.model.ResponseDTO;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@CrossOrigin(origins = "*")
+@RequestMapping("/event/v2")
+@RequiredArgsConstructor
+@RestController
+public class EventFrameworkController {
+	private final EventFrameworkService eventFrameworkService;
+
+	@PostMapping(value = "/initiateEvent", consumes = { MediaType.APPLICATION_JSON_VALUE,
+			MediaType.APPLICATION_XML_VALUE }, produces = { MediaType.APPLICATION_JSON_VALUE,
+					MediaType.APPLICATION_XML_VALUE })
+
+	public ResponseEntity<ResponseDTO> initiateEvent(@RequestBody Object object) {
+		return ResponseEntity.ok(this.eventFrameworkService.initiateEvent(object));
+
+	}
+
+	@PostMapping(value = "/getEventData", consumes = { MediaType.APPLICATION_JSON_VALUE,
+			MediaType.APPLICATION_XML_VALUE }, produces = { MediaType.APPLICATION_JSON_VALUE,
+					MediaType.APPLICATION_XML_VALUE })
+
+	public ResponseEntity<ResponseDTO> getEventData(@RequestBody Object object) {
+		return ResponseEntity.ok(this.eventFrameworkService.getEventData(object));
+
+	}
+
+	@PostMapping(value = "/checkEventEligibility", consumes = { MediaType.APPLICATION_JSON_VALUE,
+			MediaType.APPLICATION_XML_VALUE }, produces = { MediaType.APPLICATION_JSON_VALUE,
+					MediaType.APPLICATION_XML_VALUE })
+	public ResponseEntity<ResponseDTO> checkEventEligibility(@RequestBody Object object) {
+		return ResponseEntity.ok(this.eventFrameworkService.checkEventEligibility(object));
+
+	}
+
+    @PostMapping(value = "/eventStepAction", consumes = { MediaType.APPLICATION_JSON_VALUE,
+            MediaType.APPLICATION_XML_VALUE }, produces = { MediaType.APPLICATION_JSON_VALUE,
+            MediaType.APPLICATION_XML_VALUE })
+
+    public ResponseEntity<ResponseDTO> eventStepAction(@RequestBody Object object) {
+        return ResponseEntity.ok(this.eventFrameworkService.eventStepAction(object));
+
+    }
+
+	@PostMapping(value = "/getSubmoduleData", consumes = { MediaType.APPLICATION_JSON_VALUE,
+			MediaType.APPLICATION_XML_VALUE }, produces = { MediaType.APPLICATION_JSON_VALUE,
+					MediaType.APPLICATION_XML_VALUE })
+	public ResponseEntity<ResponseDTO> getSubmoduleData(@RequestBody Object object) {
+		return ResponseEntity.ok(this.eventFrameworkService.getSubModuleData(object));
+
+	}
+
+	@PostMapping(value = "/getObjectEvents", consumes = { MediaType.APPLICATION_JSON_VALUE,
+			MediaType.APPLICATION_XML_VALUE }, produces = { MediaType.APPLICATION_JSON_VALUE,
+			MediaType.APPLICATION_XML_VALUE })
+	public ResponseEntity<ResponseDTO> inquiryEventBasedOnObject(@RequestBody Object object) {
+		return ResponseEntity.ok(this.eventFrameworkService.inquiryEventBasedOnObject(object));
+
+	}
+
+
+	@PostMapping(value = "/abortEvent", consumes = { MediaType.APPLICATION_JSON_VALUE,
+			MediaType.APPLICATION_XML_VALUE }, produces = { MediaType.APPLICATION_JSON_VALUE,
+					MediaType.APPLICATION_XML_VALUE })
+	public ResponseEntity<ResponseDTO> abortEvent(@RequestBody Object object) throws NoSuchFieldException, SecurityException, IllegalArgumentException, IllegalAccessException {
+		return ResponseEntity.ok(this.eventFrameworkService.abortEvent(object));
+
+	}
+
+	@PostMapping(value = "/deleteEvent", consumes = { MediaType.APPLICATION_JSON_VALUE,
+			MediaType.APPLICATION_XML_VALUE }, produces = { MediaType.APPLICATION_JSON_VALUE,
+					MediaType.APPLICATION_XML_VALUE })
+	public ResponseEntity<ResponseDTO> deleteEvent(@RequestBody Object object) {
+		return ResponseEntity.ok(this.eventFrameworkService.deleteEvent(object));
+
+	}
+
+	@PostMapping(value = "/cancelEligibility", consumes = { MediaType.APPLICATION_JSON_VALUE,
+			MediaType.APPLICATION_XML_VALUE }, produces = { MediaType.APPLICATION_JSON_VALUE,
+					MediaType.APPLICATION_XML_VALUE })
+	public ResponseEntity<ResponseDTO> cancelEligibility(@RequestBody Object object) {
+		return ResponseEntity.ok(this.eventFrameworkService.cancelEligibility(object));
+
+	}
+
+	@PostMapping(value = "/cancelEvent", consumes = { MediaType.APPLICATION_JSON_VALUE,
+			MediaType.APPLICATION_XML_VALUE }, produces = { MediaType.APPLICATION_JSON_VALUE,
+					MediaType.APPLICATION_XML_VALUE })
+	public ResponseEntity<ResponseDTO> cancelEvent(@RequestBody Object object) {
+		return ResponseEntity.ok(this.eventFrameworkService.cancelEvent(object));
+
+	}
+
+}

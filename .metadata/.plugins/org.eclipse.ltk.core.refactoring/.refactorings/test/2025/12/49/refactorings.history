@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<session version="1.0">
+<refactoring comment="Rename compilation unit &apos;com.test.template.BranchEventSteps.java&apos; to &apos;ExtendedClass.java&apos;&#x0D;&#x0A;- Original project: &apos;test&apos;&#x0D;&#x0A;- Original element: &apos;com.test.template.BranchEventSteps.java&apos;&#x0D;&#x0A;- Renamed element: &apos;com.test.template.ExtendedClass.java&apos;" description="Rename compilation unit &apos;BranchEventSteps.java&apos;" flags="2" id="org.eclipse.jdt.ui.rename.compilationunit" input="/src&lt;com.test.template{BranchEventSteps.java" name="ExtendedClass.java" references="false" stamp="1764588664080" version="1.0"/>
+</session>

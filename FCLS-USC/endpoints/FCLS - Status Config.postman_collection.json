@@ -1,0 +1,424 @@
+{
+	"info": {
+		"_postman_id": "aa4a6126-857e-4267-ae6d-8762bde56b49",
+		"name": "FCLS - Status Config",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "10445514"
+	},
+	"item": [
+		{
+			"name": "Status",
+			"item": [
+				{
+					"name": "Get Status",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"userId\": \"CHARM\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://localhost:8081/fcls/status/getData",
+							"protocol": "https",
+							"host": [
+								"localhost"
+							],
+							"port": "8081",
+							"path": [
+								"fcls",
+								"status",
+								"getData"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Status",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"userId\": \"CHARM\",\r\n    \"content\": [\r\n        {\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"statusCode\": \"LOG\",\r\n            \"statusName\": \"Log\",\r\n            \"statusDesc\": \"Event in log status\",\r\n            \"createUserId\": \"FCLS-ADMIN\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"192.168.1.1\",\r\n            \"updateUserId\": \"FCLS-ADMIN\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIP\": \"192.168.1.1\"\r\n        }\r\n    ]\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://localhost:8081/fcls/status/create",
+							"protocol": "https",
+							"host": [
+								"localhost"
+							],
+							"port": "8081",
+							"path": [
+								"fcls",
+								"status",
+								"create"
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "Create All Status",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"userId\": \"CHARM\",\r\n    \"content\": [\r\n        {\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"statusCode\": \"LOG\",\r\n            \"statusName\": \"Log\",\r\n            \"statusDesc\": \"Event in log status\",\r\n            \"createUserId\": \"FCLS-ADMIN\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"192.168.1.1\",\r\n            \"updateUserId\": \"FCLS-ADMIN\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIP\": \"192.168.1.1\"\r\n        },\r\n        {\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"statusCode\": \"INPUT\",\r\n            \"statusName\": \"Input\",\r\n            \"statusDesc\": \"Event in input status\",\r\n            \"createUserId\": \"FCLS-ADMIN\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"192.168.1.1\",\r\n            \"updateUserId\": \"FCLS-ADMIN\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIP\": \"192.168.1.1\"\r\n        },\r\n        {\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"statusCode\": \"PEND\",\r\n            \"statusName\": \"Pending\",\r\n            \"statusDesc\": \"Object in pending status\",\r\n            \"createUserId\": \"FCLS-ADMIN\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"192.168.1.1\",\r\n            \"updateUserId\": \"FCLS-ADMIN\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIP\": \"192.168.1.1\"\r\n        },\r\n        {\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"statusCode\": \"REVWD\",\r\n            \"statusName\": \"Reviewed\",\r\n            \"statusDesc\": \"Object or event in reviewed status\",\r\n            \"createUserId\": \"FCLS-ADMIN\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"192.168.1.1\",\r\n            \"updateUserId\": \"FCLS-ADMIN\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIP\": \"192.168.1.1\"\r\n        },\r\n        {\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"statusCode\": \"APRVD\",\r\n            \"statusName\": \"Approved\",\r\n            \"statusDesc\": \"Object or event in approved status\",\r\n            \"createUserId\": \"FCLS-ADMIN\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"192.168.1.1\",\r\n            \"updateUserId\": \"FCLS-ADMIN\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIP\": \"192.168.1.1\"\r\n        },\r\n        {\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"statusCode\": \"ACTVE\",\r\n            \"statusName\": \"Active\",\r\n            \"statusDesc\": \"Object in active status\",\r\n            \"createUserId\": \"FCLS-ADMIN\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"192.168.1.1\",\r\n            \"updateUserId\": \"FCLS-ADMIN\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIP\": \"192.168.1.1\"\r\n        },\r\n        {\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"statusCode\": \"INACT\",\r\n            \"statusName\": \"Inactive\",\r\n            \"statusDesc\": \"Object or event in inactive status\",\r\n            \"createUserId\": \"FCLS-ADMIN\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"192.168.1.1\",\r\n            \"updateUserId\": \"FCLS-ADMIN\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIP\": \"192.168.1.1\"\r\n        },\r\n        {\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"statusCode\": \"SENT\",\r\n            \"statusName\": \"Sent\",\r\n            \"statusDesc\": \"Event in sent status\",\r\n            \"createUserId\": \"FCLS-ADMIN\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"192.168.1.1\",\r\n            \"updateUserId\": \"FCLS-ADMIN\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIP\": \"192.168.1.1\"\r\n        },\r\n        {\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"statusCode\": \"RSENT\",\r\n            \"statusName\": \"Resent\",\r\n            \"statusDesc\": \"Event in resent status\",\r\n            \"createUserId\": \"FCLS-ADMIN\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"192.168.1.1\",\r\n            \"updateUserId\": \"FCLS-ADMIN\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIP\": \"192.168.1.1\"\r\n        },\r\n        {\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"statusCode\": \"GNRTD\",\r\n            \"statusName\": \"Generate\",\r\n            \"statusDesc\": \"Event in generated status\",\r\n            \"createUserId\": \"FCLS-ADMIN\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"192.168.1.1\",\r\n            \"updateUserId\": \"FCLS-ADMIN\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIP\": \"192.168.1.1\"\r\n        },\r\n        {\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"statusCode\": \"CMPTD\",\r\n            \"statusName\": \"Completed\",\r\n            \"statusDesc\": \"Event in completed status\",\r\n            \"createUserId\": \"FCLS-ADMIN\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"192.168.1.1\",\r\n            \"updateUserId\": \"FCLS-ADMIN\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIP\": \"192.168.1.1\"\r\n        },\r\n        {\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"statusCode\": \"ABORT\",\r\n            \"statusName\": \"Aborted\",\r\n            \"statusDesc\": \"Event in aborted status\",\r\n            \"createUserId\": \"FCLS-ADMIN\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"192.168.1.1\",\r\n            \"updateUserId\": \"FCLS-ADMIN\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIP\": \"192.168.1.1\"\r\n        },\r\n        {\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"statusCode\": \"MATRD\",\r\n            \"statusName\": \"Matured\",\r\n            \"statusDesc\": \"Object or event in matured status\",\r\n            \"createUserId\": \"FCLS-ADMIN\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"192.168.1.1\",\r\n            \"updateUserId\": \"FCLS-ADMIN\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIP\": \"192.168.1.1\"\r\n        },\r\n        {\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"statusCode\": \"CNCLD\",\r\n            \"statusName\": \"Cancelled\",\r\n            \"statusDesc\": \"Object or event in cancelled status\",\r\n            \"createUserId\": \"FCLS-ADMIN\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"192.168.1.1\",\r\n            \"updateUserId\": \"FCLS-ADMIN\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIP\": \"192.168.1.1\"\r\n        }\r\n    ]\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "https://localhost:8081/fcls/status/create",
+									"protocol": "https",
+									"host": [
+										"localhost"
+									],
+									"port": "8081",
+									"path": [
+										"fcls",
+										"status",
+										"create"
+									]
+								}
+							},
+							"_postman_previewlanguage": null,
+							"header": null,
+							"cookie": [],
+							"body": null
+						}
+					]
+				},
+				{
+					"name": "Update Status",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"userId\": \"CHARM\",\r\n    \"content\": [\r\n        {\r\n            \"ridStatus\": \"001STAZLP9PEE500000012390\",\r\n            \"statusCode\": \"LOG\",\r\n            \"statusName\": \"Log\",\r\n            \"statusDesc\": \"Event in log status update\",\r\n            \"updateUserId\": \"FCLS-ADMIN\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIP\": \"192.168.1.1\"\r\n        }\r\n    ]\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://localhost:8081/fcls/status/update",
+							"protocol": "https",
+							"host": [
+								"localhost"
+							],
+							"port": "8081",
+							"path": [
+								"fcls",
+								"status",
+								"update"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Steps",
+			"item": [
+				{
+					"name": "Get Steps",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"userId\": \"CHARM\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://localhost:8081/fcls/step/getData",
+							"protocol": "https",
+							"host": [
+								"localhost"
+							],
+							"port": "8081",
+							"path": [
+								"fcls",
+								"step",
+								"getData"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Steps",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"userId\": \"CHARM\",\r\n    \"content\": [\r\n        {\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"stepCode\": \"LOG\",\r\n            \"stepName\": \"Log\",\r\n            \"stepDesc\": \"Log Step\",\r\n            \"isInputStep\": \"Y\",\r\n            \"isReviewStep\": \"N\",\r\n            \"isApprovalStep\": \"N\",\r\n            \"isCustomStep\": \"N\",\r\n            \"stepStatusCode\": \"LOG\",\r\n            \"createUserId\": \"FCLS-ADMIN\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"192.168.1.1\",\r\n            \"updateUserId\": \"FCLS-ADMIN\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIP\": \"192.168.1.1\"\r\n        }\r\n    ]\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://localhost:8081/fcls/step/create",
+							"protocol": "https",
+							"host": [
+								"localhost"
+							],
+							"port": "8081",
+							"path": [
+								"fcls",
+								"step",
+								"create"
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "Create All Steps",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"userId\": \"CHARM\",\r\n    \"content\": [\r\n        {\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"stepCode\": \"LOG\",\r\n            \"stepName\": \"Log\",\r\n            \"stepDesc\": \"Log Step\",\r\n            \"isInputStep\": \"Y\",\r\n            \"isReviewStep\": \"N\",\r\n            \"isApprovalStep\": \"N\",\r\n            \"isCustomStep\": \"N\",\r\n            \"stepStatusCode\": \"LOG\",\r\n            \"createUserId\": \"FCLS-ADMIN\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"192.168.1.1\",\r\n            \"updateUserId\": \"FCLS-ADMIN\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIP\": \"192.168.1.1\"\r\n        },\r\n        {\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"stepCode\": \"INP\",\r\n            \"stepName\": \"Input\",\r\n            \"stepDesc\": \"Input Step\",\r\n            \"isInputStep\": \"Y\",\r\n            \"isReviewStep\": \"N\",\r\n            \"isApprovalStep\": \"N\",\r\n            \"isCustomStep\": \"N\",\r\n            \"stepStatusCode\": \"INPUT\",\r\n            \"createUserId\": \"FCLS-ADMIN\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"192.168.1.1\",\r\n            \"updateUserId\": \"FCLS-ADMIN\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIP\": \"192.168.1.1\"\r\n        },\r\n        {\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"stepCode\": \"REV\",\r\n            \"stepName\": \"Review\",\r\n            \"stepDesc\": \"Review Step\",\r\n            \"isInputStep\": \"Y\",\r\n            \"isReviewStep\": \"N\",\r\n            \"isApprovalStep\": \"N\",\r\n            \"isCustomStep\": \"N\",\r\n            \"stepStatusCode\": \"REVWD\",\r\n            \"createUserId\": \"FCLS-ADMIN\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"192.168.1.1\",\r\n            \"updateUserId\": \"FCLS-ADMIN\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIP\": \"192.168.1.1\"\r\n        },\r\n        {\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"stepCode\": \"APP\",\r\n            \"stepName\": \"Approve\",\r\n            \"stepDesc\": \"Approve Step\",\r\n            \"isInputStep\": \"N\",\r\n            \"isReviewStep\": \"N\",\r\n            \"isApprovalStep\": \"Y\",\r\n            \"isCustomStep\": \"N\",\r\n            \"stepStatusCode\": \"APRVD\",\r\n            \"createUserId\": \"FCLS-ADMIN\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"192.168.1.1\",\r\n            \"updateUserId\": \"FCLS-ADMIN\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIP\": \"192.168.1.1\"\r\n        },\r\n        {\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"stepCode\": \"CMP\",\r\n            \"stepName\": \"Complete\",\r\n            \"stepDesc\": \"Complete Step\",\r\n            \"isInputStep\": \"N\",\r\n            \"isReviewStep\": \"N\",\r\n            \"isApprovalStep\": \"Y\",\r\n            \"isCustomStep\": \"N\",\r\n            \"stepStatusCode\": \"CMPTD\",\r\n            \"createUserId\": \"FCLS-ADMIN\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"192.168.1.1\",\r\n            \"updateUserId\": \"FCLS-ADMIN\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIP\": \"192.168.1.1\"\r\n        },\r\n        {\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"stepCode\": \"SND\",\r\n            \"stepName\": \"Send\",\r\n            \"stepDesc\": \"Send Step\",\r\n            \"isInputStep\": \"Y\",\r\n            \"isReviewStep\": \"N\",\r\n            \"isApprovalStep\": \"Y\",\r\n            \"isCustomStep\": \"N\",\r\n            \"stepStatusCode\": \"SENT\",\r\n            \"createUserId\": \"FCLS-ADMIN\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"192.168.1.1\",\r\n            \"updateUserId\": \"FCLS-ADMIN\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIP\": \"192.168.1.1\"\r\n        },\r\n        {\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"stepCode\": \"RSN\",\r\n            \"stepName\": \"Resend\",\r\n            \"stepDesc\": \"Resend Step\",\r\n            \"isInputStep\": \"N\",\r\n            \"isReviewStep\": \"N\",\r\n            \"isApprovalStep\": \"Y\",\r\n            \"isCustomStep\": \"N\",\r\n            \"stepStatusCode\": \"RSENT\",\r\n            \"createUserId\": \"FCLS-ADMIN\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"192.168.1.1\",\r\n            \"updateUserId\": \"FCLS-ADMIN\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIP\": \"192.168.1.1\"\r\n        },\r\n        {\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"stepCode\": \"GEN\",\r\n            \"stepName\": \"Generate\",\r\n            \"stepDesc\": \"Generate Step\",\r\n            \"isInputStep\": \"Y\",\r\n            \"isReviewStep\": \"N\",\r\n            \"isApprovalStep\": \"N\",\r\n            \"isCustomStep\": \"N\",\r\n            \"stepStatusCode\": \"GNRTD\",\r\n            \"createUserId\": \"FCLS-ADMIN\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"192.168.1.1\",\r\n            \"updateUserId\": \"FCLS-ADMIN\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIP\": \"192.168.1.1\"\r\n        }\r\n    ]\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "https://localhost:8081/fcls/step/create",
+									"protocol": "https",
+									"host": [
+										"localhost"
+									],
+									"port": "8081",
+									"path": [
+										"fcls",
+										"step",
+										"create"
+									]
+								}
+							},
+							"_postman_previewlanguage": null,
+							"header": null,
+							"cookie": [],
+							"body": null
+						}
+					]
+				},
+				{
+					"name": "Update Step",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"userId\": \"CHARM\",\r\n    \"content\": [\r\n        {\r\n            \"ridStep\": \"001STESRHA9R0N00000012360\",\r\n            \"stepCode\": \"LOG\",\r\n            \"stepName\": \"Log\",\r\n            \"stepDesc\": \"Log Step\",\r\n            \"isInputStep\": \"Y\",\r\n            \"isReviewStep\": \"N\",\r\n            \"isApprovalStep\": \"N\",\r\n            \"isCustomStep\": \"N\",\r\n            \"stepStatusCode\": \"LOG\",\r\n            \"updateUserId\": \"FCLS-ADMIN\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIP\": \"192.168.1.1\"\r\n        }\r\n    ]\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://localhost:8081/fcls/step/update",
+							"protocol": "https",
+							"host": [
+								"localhost"
+							],
+							"port": "8081",
+							"path": [
+								"fcls",
+								"step",
+								"update"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Object Event Status",
+			"item": [
+				{
+					"name": "Get Object Event Status",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"userId\": \"CHARM\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://localhost:8081/fcls/objEveStatus/getData",
+							"protocol": "https",
+							"host": [
+								"localhost"
+							],
+							"port": "8081",
+							"path": [
+								"fcls",
+								"objEveStatus",
+								"getData"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Object Event Status",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"userId\": \"PSG1023\",\r\n    \"content\": [\r\n        {\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"moduleCode\": \"ALS\",\r\n            \"subModuleCode\": \"UND\",\r\n            \"objectMainStatusCode\": \"PEND\",\r\n            \"objectSubStatusCode\": \"INPUT\",\r\n            \"eventMainStatus\": \"PEND\",\r\n            \"eventSubStatus\": \"INPUT\",\r\n            \"createUserId\": \"FCLS-ADMIN\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"192.168.1.1\",\r\n            \"updateUserId\": \"FCLS-ADMIN\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIP\": \"192.168.1.1\"\r\n        },\r\n        {\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"moduleCode\": \"ALS\",\r\n            \"subModuleCode\": \"UND\",\r\n            \"objectMainStatusCode\": \"PEND\",\r\n            \"objectSubStatusCode\": \"REVWD\",\r\n            \"eventMainStatus\": \"REVWD\",\r\n            \"eventSubStatus\": \"REVWD\",\r\n            \"createUserId\": \"FCLS-ADMIN\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"192.168.1.1\",\r\n            \"updateUserId\": \"FCLS-ADMIN\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIP\": \"192.168.1.1\"\r\n        },\r\n        {\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"moduleCode\": \"ALS\",\r\n            \"subModuleCode\": \"UND\",\r\n            \"objectMainStatusCode\": \"APRVD\",\r\n            \"objectSubStatusCode\": \"APRVD\",\r\n            \"eventMainStatus\": \"APRVD\",\r\n            \"eventSubStatus\": \"APRVD\",\r\n            \"createUserId\": \"FCLS-ADMIN\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"192.168.1.1\",\r\n            \"updateUserId\": \"FCLS-ADMIN\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIP\": \"192.168.1.1\"\r\n        },\r\n        {\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"moduleCode\": \"ALS\",\r\n            \"subModuleCode\": \"UND\",\r\n            \"objectMainStatusCode\": \"ACTVE\",\r\n            \"objectSubStatusCode\": \"ACTVE\",\r\n            \"eventMainStatus\": \"CMPTD\",\r\n            \"eventSubStatus\": \"CMPTD\",\r\n            \"createUserId\": \"FCLS-ADMIN\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"192.168.1.1\",\r\n            \"updateUserId\": \"FCLS-ADMIN\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIP\": \"192.168.1.1\"\r\n        }\r\n    ]\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://localhost:8081/fcls/objEveStatus/create",
+							"protocol": "https",
+							"host": [
+								"localhost"
+							],
+							"port": "8081",
+							"path": [
+								"fcls",
+								"objEveStatus",
+								"create"
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "Create All ObjEveStatus",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"userId\": \"CHARM\",\r\n    \"content\": [\r\n        {\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"moduleCode\": \"APS\",\r\n            \"subModuleCode\": \"USE\",\r\n            \"objectMainStatusCode\": \"PEND\",\r\n            \"objectSubStatusCode\": \"INPUT\",\r\n            \"eventMainStatus\": \"PEND\",\r\n            \"eventSubStatus\": \"INPUT\",\r\n            \"createUserId\": \"FCLS-ADMIN\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"192.168.1.1\",\r\n            \"updateUserId\": \"FCLS-ADMIN\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIP\": \"192.168.1.1\"\r\n        },\r\n        {\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"moduleCode\": \"APS\",\r\n            \"subModuleCode\": \"USE\",\r\n            \"objectMainStatusCode\": \"PEND\",\r\n            \"objectSubStatusCode\": \"REVWD\",\r\n            \"eventMainStatus\": \"REVWD\",\r\n            \"eventSubStatus\": \"REVWD\",\r\n            \"createUserId\": \"FCLS-ADMIN\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"192.168.1.1\",\r\n            \"updateUserId\": \"FCLS-ADMIN\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIP\": \"192.168.1.1\"\r\n        },\r\n        {\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"moduleCode\": \"APS\",\r\n            \"subModuleCode\": \"USE\",\r\n            \"objectMainStatusCode\": \"APRVD\",\r\n            \"objectSubStatusCode\": \"APRVD\",\r\n            \"eventMainStatus\": \"APRVD\",\r\n            \"eventSubStatus\": \"APRVD\",\r\n            \"createUserId\": \"FCLS-ADMIN\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"192.168.1.1\",\r\n            \"updateUserId\": \"FCLS-ADMIN\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIP\": \"192.168.1.1\"\r\n        },\r\n        {\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"moduleCode\": \"APS\",\r\n            \"subModuleCode\": \"USE\",\r\n            \"objectMainStatusCode\": \"ACTVE\",\r\n            \"objectSubStatusCode\": \"ACTVE\",\r\n            \"eventMainStatus\": \"CMPTD\",\r\n            \"eventSubStatus\": \"CMPTD\",\r\n            \"createUserId\": \"FCLS-ADMIN\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"192.168.1.1\",\r\n            \"updateUserId\": \"FCLS-ADMIN\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIP\": \"192.168.1.1\"\r\n        },\r\n        {\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"moduleCode\": \"APS\",\r\n            \"subModuleCode\": \"TEA\",\r\n            \"objectMainStatusCode\": \"PEND\",\r\n            \"objectSubStatusCode\": \"INPUT\",\r\n            \"eventMainStatus\": \"PEND\",\r\n            \"eventSubStatus\": \"INPUT\",\r\n            \"createUserId\": \"FCLS-ADMIN\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"192.168.1.1\",\r\n            \"updateUserId\": \"FCLS-ADMIN\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIP\": \"192.168.1.1\"\r\n        },\r\n        {\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"moduleCode\": \"APS\",\r\n            \"subModuleCode\": \"TEA\",\r\n            \"objectMainStatusCode\": \"PEND\",\r\n            \"objectSubStatusCode\": \"REVWD\",\r\n            \"eventMainStatus\": \"REVWD\",\r\n            \"eventSubStatus\": \"REVWD\",\r\n            \"createUserId\": \"FCLS-ADMIN\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"192.168.1.1\",\r\n            \"updateUserId\": \"FCLS-ADMIN\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIP\": \"192.168.1.1\"\r\n        },\r\n        {\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"moduleCode\": \"APS\",\r\n            \"subModuleCode\": \"TEA\",\r\n            \"objectMainStatusCode\": \"APRVD\",\r\n            \"objectSubStatusCode\": \"APRVD\",\r\n            \"eventMainStatus\": \"APRVD\",\r\n            \"eventSubStatus\": \"APRVD\",\r\n            \"createUserId\": \"FCLS-ADMIN\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"192.168.1.1\",\r\n            \"updateUserId\": \"FCLS-ADMIN\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIP\": \"192.168.1.1\"\r\n        },\r\n        {\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"moduleCode\": \"APS\",\r\n            \"subModuleCode\": \"TEA\",\r\n            \"objectMainStatusCode\": \"ACTVE\",\r\n            \"objectSubStatusCode\": \"ACTVE\",\r\n            \"eventMainStatus\": \"CMPTD\",\r\n            \"eventSubStatus\": \"CMPTD\",\r\n            \"createUserId\": \"FCLS-ADMIN\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"192.168.1.1\",\r\n            \"updateUserId\": \"FCLS-ADMIN\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIP\": \"192.168.1.1\"\r\n        },\r\n        {\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"moduleCode\": \"APS\",\r\n            \"subModuleCode\": \"ROL\",\r\n            \"objectMainStatusCode\": \"PEND\",\r\n            \"objectSubStatusCode\": \"INPUT\",\r\n            \"eventMainStatus\": \"PEND\",\r\n            \"eventSubStatus\": \"INPUT\",\r\n            \"createUserId\": \"FCLS-ADMIN\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"192.168.1.1\",\r\n            \"updateUserId\": \"FCLS-ADMIN\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIP\": \"192.168.1.1\"\r\n        },\r\n        {\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"moduleCode\": \"APS\",\r\n            \"subModuleCode\": \"ROL\",\r\n            \"objectMainStatusCode\": \"PEND\",\r\n            \"objectSubStatusCode\": \"REVWD\",\r\n            \"eventMainStatus\": \"REVWD\",\r\n            \"eventSubStatus\": \"REVWD\",\r\n            \"createUserId\": \"FCLS-ADMIN\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"192.168.1.1\",\r\n            \"updateUserId\": \"FCLS-ADMIN\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIP\": \"192.168.1.1\"\r\n        },\r\n        {\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"moduleCode\": \"APS\",\r\n            \"subModuleCode\": \"ROL\",\r\n            \"objectMainStatusCode\": \"APRVD\",\r\n            \"objectSubStatusCode\": \"APRVD\",\r\n            \"eventMainStatus\": \"APRVD\",\r\n            \"eventSubStatus\": \"APRVD\",\r\n            \"createUserId\": \"FCLS-ADMIN\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"192.168.1.1\",\r\n            \"updateUserId\": \"FCLS-ADMIN\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIP\": \"192.168.1.1\"\r\n        },\r\n        {\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"moduleCode\": \"APS\",\r\n            \"subModuleCode\": \"ROL\",\r\n            \"objectMainStatusCode\": \"ACTVE\",\r\n            \"objectSubStatusCode\": \"ACTVE\",\r\n            \"eventMainStatus\": \"CMPTD\",\r\n            \"eventSubStatus\": \"CMPTD\",\r\n            \"createUserId\": \"FCLS-ADMIN\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"192.168.1.1\",\r\n            \"updateUserId\": \"FCLS-ADMIN\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIP\": \"192.168.1.1\"\r\n        },\r\n        {\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"moduleCode\": \"APS\",\r\n            \"subModuleCode\": \"PAS\",\r\n            \"objectMainStatusCode\": \"PEND\",\r\n            \"objectSubStatusCode\": \"INPUT\",\r\n            \"eventMainStatus\": \"PEND\",\r\n            \"eventSubStatus\": \"INPUT\",\r\n            \"createUserId\": \"FCLS-ADMIN\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"192.168.1.1\",\r\n            \"updateUserId\": \"FCLS-ADMIN\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIP\": \"192.168.1.1\"\r\n        },\r\n        {\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"moduleCode\": \"APS\",\r\n            \"subModuleCode\": \"PAS\",\r\n            \"objectMainStatusCode\": \"PEND\",\r\n            \"objectSubStatusCode\": \"REVWD\",\r\n            \"eventMainStatus\": \"REVWD\",\r\n            \"eventSubStatus\": \"REVWD\",\r\n            \"createUserId\": \"FCLS-ADMIN\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"192.168.1.1\",\r\n            \"updateUserId\": \"FCLS-ADMIN\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIP\": \"192.168.1.1\"\r\n        },\r\n        {\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"moduleCode\": \"APS\",\r\n            \"subModuleCode\": \"PAS\",\r\n            \"objectMainStatusCode\": \"APRVD\",\r\n            \"objectSubStatusCode\": \"APRVD\",\r\n            \"eventMainStatus\": \"APRVD\",\r\n            \"eventSubStatus\": \"APRVD\",\r\n            \"createUserId\": \"FCLS-ADMIN\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"192.168.1.1\",\r\n            \"updateUserId\": \"FCLS-ADMIN\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIP\": \"192.168.1.1\"\r\n        },\r\n        {\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"moduleCode\": \"APS\",\r\n            \"subModuleCode\": \"PAS\",\r\n            \"objectMainStatusCode\": \"ACTVE\",\r\n            \"objectSubStatusCode\": \"ACTVE\",\r\n            \"eventMainStatus\": \"CMPTD\",\r\n            \"eventSubStatus\": \"CMPTD\",\r\n            \"createUserId\": \"FCLS-ADMIN\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"192.168.1.1\",\r\n            \"updateUserId\": \"FCLS-ADMIN\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIP\": \"192.168.1.1\"\r\n        }\r\n    ]\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "https://localhost:8081/fcls/objEveStatus/create",
+									"protocol": "https",
+									"host": [
+										"localhost"
+									],
+									"port": "8081",
+									"path": [
+										"fcls",
+										"objEveStatus",
+										"create"
+									]
+								}
+							},
+							"_postman_previewlanguage": null,
+							"header": null,
+							"cookie": [],
+							"body": null
+						}
+					]
+				},
+				{
+					"name": "Update Object Event Status",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"userId\": \"CHARM\",\r\n    \"content\": [\r\n        {\r\n            \"ridObjectEventStatus\": \"001OES42BSSC6600000011730\",\r\n            \"moduleCode\": \"APS\",\r\n            \"subModuleCode\": \"TEA\",\r\n            \"objectMainStatusCode\": \"PEND\",\r\n            \"objectSubStatusCode\": \"INPUT\",\r\n            \"eventMainStatus\": \"PEND\",\r\n            \"eventSubStatus\": \"INPUT\",\r\n            \"updateUserId\": \"FCLS-ADMIN\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIP\": \"192.168.1.1\"\r\n        }\r\n    ]\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://localhost:8081/fcls/objEveStatus/update",
+							"protocol": "https",
+							"host": [
+								"localhost"
+							],
+							"port": "8081",
+							"path": [
+								"fcls",
+								"objEveStatus",
+								"update"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,1 @@
+{"version":3,"file":"static/css/4420.1e682c9d.chunk.css","mappings":"AAAA,SACI,YAAa,CACb,4BACJ,CAEA,UACI,aACJ","sources":["components/templates/Body/test.css"],"sourcesContent":[".deleted{\r\n    color: tomato;\r\n    text-decoration: line-through;\r\n}\r\n\r\n.inserted{\r\n    color: #3a9e0c;\r\n}"],"names":[],"sourceRoot":""}

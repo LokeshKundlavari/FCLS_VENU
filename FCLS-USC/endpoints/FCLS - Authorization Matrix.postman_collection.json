@@ -1,0 +1,235 @@
+{
+	"info": {
+		"_postman_id": "5daf5b64-58cc-4800-9a4d-3f1cbaacd6ae",
+		"name": "Authorization Matrix",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "10445514"
+	},
+	"item": [
+		{
+			"name": "Approval Matrix",
+			"item": [
+				{
+					"name": "GET Approval Matrix",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"userId\":\"CHARM\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://localhost:8081/fcls/approvalMatrix/getData",
+							"protocol": "https",
+							"host": [
+								"localhost"
+							],
+							"port": "8081",
+							"path": [
+								"fcls",
+								"approvalMatrix",
+								"getData"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "getFilteredApprovalMatrix",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"userId\":\"Charm\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://localhost:8081/fcls/approvalMatrix/getFilteredApprovalMatrix",
+							"protocol": "https",
+							"host": [
+								"localhost"
+							],
+							"port": "8081",
+							"path": [
+								"fcls",
+								"approvalMatrix",
+								"getFilteredApprovalMatrix"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Approval Matrix",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"userId\": \"PSG1023\",\r\n    \"content\": [\r\n        {\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"ridModule\": \"001MODZDCLBT3100000012080\",\r\n            \"ridSubModule\": \"001SUMB8IJNZT300000012500\",\r\n            \"ridWorkflow\": \"001WORR9DGAHZF00000012560\",\r\n            \"ridEventStep\": \"001WOSF3DO5PYU00000012570\",\r\n            \"code\": \"DEFREVCHG\",\r\n            \"name\": \"Default Review Update Approval Matrix\",\r\n            \"desc\": \"Default Approval Matrix for Review for Change Event\",\r\n            \"orderNo\": 1,\r\n            \"branchCode\": \"400\",\r\n            \"deptCode\": \"DEPT1\",\r\n            \"currencyCode\": \"AED\",\r\n            \"eventAmount\": 1000,\r\n            \"shareAmount\": 1000,\r\n            \"isCreatorApprove\": \"N\",\r\n            \"isProcessorApprove\": \"Y\",\r\n            \"isSequentialApproval\": \"N\",\r\n            \"noOfApprovers\": 1,\r\n            \"approverGrade\": 10,\r\n            \"createUserId\": \"FCLS-ADMIN\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"1.1.1.1\",\r\n            \"updateUserId\": \"FCLS-ADMIN\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIP\": \"1.1.1.1\"\r\n        }\r\n    ]\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://10.11.24.254:5081/fcls/approvalMatrix/create",
+							"protocol": "https",
+							"host": [
+								"10",
+								"11",
+								"24",
+								"254"
+							],
+							"port": "5081",
+							"path": [
+								"fcls",
+								"approvalMatrix",
+								"create"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Approval Matrix",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"userId\": \"PSG1023\",\r\n    \"content\": [\r\n        {\r\n            \"ridApprovalMatrix\": \"001APMPLYDAKTQ00000012730\",\r\n            \"ridConfig\": \"CH00000004\",\r\n            \"ridModule\": \"001MODSG336DW500000011750\",\r\n            \"ridSubModule\": \"001SUMHGTCSBLW00000012840\",\r\n            \"ridWorkflow\": \"001WOR0OVNX5TF00000012670\",\r\n            \"ridEventStep\": \"001WOSI6DI8MTJ00000012410\",\r\n            \"code\": \"DEFREV\",\r\n            \"name\": \"Default Review\",\r\n            \"desc\": \"Default Approval Matrix for Review\",\r\n            \"orderNo\": 1,\r\n            \"branchCode\": \"400\",\r\n            \"deptCode\": \"DEPT1\",\r\n            \"currencyCode\": \"AED\",\r\n            \"eventAmount\": 1000.00,\r\n            \"shareAmount\": 1000.00,\r\n            \"isCreatorApprove\": \"N\",\r\n            \"isProcessorApprove\": \"N\",\r\n            \"isSequentialApproval\": \"N\",\r\n            \"noOfApprovers\": 1,\r\n            \"approverGrade\": 3,\r\n            \"updateUserId\": \"USER2\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIp\": \"192.168.1.1\"\r\n        }\r\n    ]\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:8081/approvalMatrix/update",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8081",
+							"path": [
+								"approvalMatrix",
+								"update"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Approver Ranks",
+			"item": [
+				{
+					"name": "GET Approver Ranks",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"userId\": \"PSG1023\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:8081/fcls/approvalMatrix/getData",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8081",
+							"path": [
+								"fcls",
+								"approvalMatrix",
+								"getData"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Approver Ranks",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"userId\": \"PSG1023\",\r\n    \"content\": [\r\n        {\r\n            \"id\": \"001APR0IB653VZ00000011810\",\r\n            \"ridApproverRanks\": \"001APR0IB653VZ00000011810\",\r\n            \"ridApprovalMatrix\": \"001APMJCKO375L00000011850\",\r\n            \"ridConfig\": \"CH00000015\",\r\n            \"approverSeqNo\": 1,\r\n            \"approverRankNo\": 10,\r\n            \"createUserId\": \"test-delete-this\",\r\n            \"createCountry\": \"AE\",\r\n            \"createLocation\": \"DU\",\r\n            \"createIP\": \"1.1.1.1\"\r\n        }\r\n    ]\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://10.11.24.254:5081/fcls/approverRanks/create",
+							"protocol": "https",
+							"host": [
+								"10",
+								"11",
+								"24",
+								"254"
+							],
+							"port": "5081",
+							"path": [
+								"fcls",
+								"approverRanks",
+								"create"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Approver Ranks",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"userId\": \"PSG1023\",\r\n    \"content\": [\r\n        {\r\n            \"ridApproverRanks\": \"001APRKMR2MV0A00000012200\",\r\n            \"ridApprovalMatrix\": \"001APMPLYDAKTQ00000012730\",\r\n            \"ridConfig\": \"CH00000004\",\r\n            \"approverSeqNo\": 1,\r\n            \"approverRankNo\": 1,\r\n            \"updateUserId\": \"USER2\",\r\n            \"updateCountry\": \"AE\",\r\n            \"updateLocation\": \"DU\",\r\n            \"updateIp\": \"192.168.1.1\"\r\n        }\r\n    ]\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://localhost:8081/fcls/approverRanks/update",
+							"protocol": "https",
+							"host": [
+								"localhost"
+							],
+							"port": "8081",
+							"path": [
+								"fcls",
+								"approverRanks",
+								"update"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}

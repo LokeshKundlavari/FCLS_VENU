@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE xml>
+<configuration>
+	<property resource="fcls-config-sit.properties" scope="local" />
+	<!--<property file="/FCLS/config/fcls-log-config.properties" /> -->
+	<appender name="STDOUT"
+		class="ch.qos.logback.core.ConsoleAppender">
+		<encoder>
+			<pattern>${pattern}</pattern>
+		</encoder>
+	</appender>
+	<appender name="FCLS"
+		class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<file>${destination_fcls}</file>
+		<rollingPolicy
+			class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+			<fileNamePattern>
+				${destination_fcls}.%d{yyyy-MM-dd}
+			</fileNamePattern>
+			<maxFileSize>${maxFileSize}</maxFileSize>
+			<maxHistory>${maxHistory}</maxHistory>
+			<totalSizeCap>${totalSizeCap}</totalSizeCap>
+		</rollingPolicy>
+		<encoder>
+			<pattern>%date %-5p [%c.%M:%L] [%t] - %m%n</pattern>
+		</encoder>
+	</appender>
+	<appender name="USC"
+		class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<file>${destination_usc}</file>
+		<rollingPolicy
+			class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+			<fileNamePattern>
+				${destination}.%d{yyyy-MM-dd}
+			</fileNamePattern>
+			<maxFileSize>${maxFileSize}</maxFileSize>
+			<maxHistory>${maxHistory}</maxHistory>
+			<totalSizeCap>${totalSizeCap}</totalSizeCap>
+		</rollingPolicy>
+		<encoder>
+			<pattern>%date %-5p [%c.%M:%L] [%t] - %m%n</pattern>
+		</encoder>
+	</appender>
+	<appender name="ALS"
+		class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<file>${destination_als}</file>
+		<rollingPolicy
+			class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+			<fileNamePattern>
+				${destination_als}.%d{yyyy-MM-dd}
+			</fileNamePattern>
+			<maxFileSize>${maxFileSize}</maxFileSize>
+			<maxHistory>${maxHistory}</maxHistory>
+			<totalSizeCap>${totalSizeCap}</totalSizeCap>
+		</rollingPolicy>
+		<encoder>
+			<pattern>%date %-5p [%c.%M:%L] [%t] - %m%n</pattern>
+		</encoder>
+	</appender>
+	<appender name="MSGMGR"
+		class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<file>${destination_msgmgr}</file>
+		<rollingPolicy
+			class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+			<fileNamePattern>
+				${destination_msgmgr}.%d{yyyy-MM-dd}
+			</fileNamePattern>
+			<maxFileSize>${maxFileSize}</maxFileSize>
+			<maxHistory>${maxHistory}</maxHistory>
+			<totalSizeCap>${totalSizeCap}</totalSizeCap>
+		</rollingPolicy>
+		<encoder>
+			<pattern>%date %-5p [%c.%M:%L] [%t] - %m%n</pattern>
+		</encoder>
+	</appender>
+	<appender name="SWIFT"
+		class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<file>${destination_swift}</file>
+		<rollingPolicy
+			class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+			<fileNamePattern>
+				${destination_swift}.%d{yyyy-MM-dd}
+			</fileNamePattern>
+			<maxFileSize>${maxFileSize}</maxFileSize>
+			<maxHistory>${maxHistory}</maxHistory>
+			<totalSizeCap>${totalSizeCap}</totalSizeCap>
+		</rollingPolicy>
+		<encoder>
+			<pattern>%date %-5p [%c.%M:%L] [%t] - %m%n</pattern>
+		</encoder>
+	</appender>
+	<appender name="UAEFT"
+		class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<file>${destination_uaeft}</file>
+		<rollingPolicy
+			class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+			<fileNamePattern>
+				${destination_uaeft}.%d{yyyy-MM-dd}
+			</fileNamePattern>
+			<maxFileSize>${maxFileSize}</maxFileSize>
+			<maxHistory>${maxHistory}</maxHistory>
+			<totalSizeCap>${totalSizeCap}</totalSizeCap>
+		</rollingPolicy>
+		<encoder>
+			<pattern>%date %-5p [%c.%M:%L] [%t] - %m%n</pattern>
+		</encoder>
+	</appender>	
+	<appender name="SARIE"
+		class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<file>${destination_sarie}</file>
+		<rollingPolicy
+			class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+			<fileNamePattern>
+				${destination_sarie}.%d{yyyy-MM-dd}
+			</fileNamePattern>
+			<maxFileSize>${maxFileSize}</maxFileSize>
+			<maxHistory>${maxHistory}</maxHistory>
+			<totalSizeCap>${totalSizeCap}</totalSizeCap>
+		</rollingPolicy>
+		<encoder>
+			<pattern>%date %-5p [%c.%M:%L] [%t] - %m%n</pattern>
+		</encoder>
+	</appender>
+	
+	<root level="INFO">
+        <appender-ref ref="STDOUT" />
+    </root>
+
+	<!-- Logs for entire FCLS -->
+	<logger name="com.finexcore">
+	    <appender-ref ref="FCLS" />
+	</logger>
+	
+	<!-- Logs for fcls-usc service -->
+	<logger name="com.finexcore.fcls.usc" >
+		<appender-ref ref="USC" />
+	</logger>
+	
+	<!-- Logs for fcls-als service -->
+	<logger name="com.finexcore.als" level="DEBUG">
+		<appender-ref ref="ALS" />
+	</logger>
+	
+	<!-- Logs for PMS services related -->
+	<logger name="com.finexcore.fcls.msgmgr" level="DEBUG">
+		<appender-ref ref="MSGMGR" />
+	</logger>
+	<logger name="com.finexcore.fcls.pms.swift" level="DEBUG">
+		<appender-ref ref="SWIFT" />
+	</logger>
+	<logger name="com.finexcore.fcls.pms.uaeft" level="DEBUG">
+		<appender-ref ref="UAEFT" />
+	</logger>
+	<logger name="com.finexcore.fcls.pms.sarie" level="DEBUG">
+		<appender-ref ref="SARIE" />
+	</logger>
+		
+
+</configuration>
